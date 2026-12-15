@@ -1,0 +1,11 @@
+{
+  "_note": "Weekly water need (litres per zone) for growth weeks 1-4. Values are simulation estimates; replace with your own sourced numbers.",
+  "crops": {
+    "lettuce":  {"family": "aster",     "seasons": ["winter", "spring", "autumn"], "water_by_week": [1.4, 2.0, 2.6, 2.8]},
+    "pak choi": {"family": "brassica",  "seasons": ["winter", "spring", "autumn"], "water_by_week": [1.4, 2.1, 2.7, 2.9]},
+    "spinach":  {"family": "amaranth",  "seasons": ["winter", "autumn"],           "water_by_week": [1.2, 1.8, 2.3, 2.5]},
+    "radish":   {"family": "brassica",  "seasons": ["winter", "spring", "autumn"], "water_by_week": [1.0, 1.5, 1.9, 2.0]},
+    "basil":    {"family": "mint",      "seasons": ["spring", "summer"],           "water_by_week": [1.2, 1.9, 2.5, 2.7]},
+    "fallow":   {"family": "none",      "seasons": ["winter", "spring", "summer", "autumn"], "water_by_week": [0.0, 0.0, 0.0, 0.0]}
+  }
+}

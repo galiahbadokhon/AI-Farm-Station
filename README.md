@@ -2,42 +2,69 @@
 
 **Course:** CS3081 Artificial Intelligence, Fall 2026
 **Team:** Galiah, Bayan, Remas, Ghala
+**Instructor:** Dr. Naila Marir
 **Main chapter:** Chapter 6 (Constraint Satisfaction Problems)
 **Supporting chapters:** Chapter 2, Chapters 3–4, Chapters 8–9, Chapters 13–14
 **Textbook:** Artificial Intelligence: A Modern Approach (4th Edition), Russell and Norvig
 
-`src/` agent code · `hardware/` sensor, pump and valve code · `data/` crop data and sensor logs · `experiments/` tests and results · `docs/` report, poster and slides
-
 ## Project description
-AI Farm Station is a small smart farm connected to an app. The prototype has two planting zones with soil moisture sensors, a water tank, a filter, a pump and two valves. The farmer enters the season, the crops they want and the available water. The agent creates a planting plan, schedules watering for each zone, checks for faulty sensor readings and suggests possible causes of plant problems.
+AI Farm Station is a small smart farm with two planting zones, soil moisture sensors, a water tank, a filter, a pump and two valves. The farmer enters the season, the crops they want, last season's crops and the weekly water budget. The agent plans crops, checks sensor readings for faults, decides which zones may be watered and plans the week's watering with the least water. All results come from simulation.
 
 ## Adversarial challenges
-1. Conflicting rules: the water budget, crop choices, growing seasons and crop rotation cannot always be satisfied together.
-2. Noisy observations: a soil sensor can give a wrong reading.
+1. Conflicting rules: the water budget, crop choices, seasons and crop rotation cannot always be satisfied together.
+2. Noisy observations: a soil sensor can give a stuck, out-of-range, missing or noisy reading.
 3. Incomplete knowledge: a plant symptom can have more than one cause.
 
 ## AI techniques
-1. Chapter 6, Constraint Satisfaction Problems: the crop plan is solved as a CSP using backtracking, MRV, LCV, forward checking and AC-3. Min-conflicts is used to repair the plan when the water budget changes.
-2. Chapters 13–14, Bayesian Networks: used to estimate if a sensor is faulty and to find the most likely cause of a plant problem.
-3. Chapters 8–9, Logical Agents: watering rules are written in propositional logic and use forward and backward chaining.
-4. Chapters 3–4, Search: A* search is used to build the weekly watering schedule.
-5. Chapter 2, Intelligent Agents: the station is designed as an agent that senses, reasons and acts.
+| Module | Chapter | File | Owner |
+| --- | --- | --- | --- |
+| CSP crop planner | 6 | `src/agent/csp_planner.py` | Bayan |
+| Bayesian network sensor checker | 13–14 | `src/agent/bayes_net.py` | Ghala |
+| Logic safety rules | 8–9 | `src/agent/logic_rules.py` | Remas |
+| A* watering scheduler | 3–4 | `src/agent/astar_scheduler.py` | Remas |
+| Agent and simulation | 2 | `src/agent/agent.py`, `src/farm/` | Galiah |
 
-## Project objectives
-1. Create a planting plan that follows the water budget and farming rules.
-2. Explain which rules were relaxed when no full solution exists.
-3. Detect faulty sensor readings.
-4. Compare water use with a simple timer-based system.
+## Folder structure
+```
+AI-Farm-Station/
+├── README.md
+├── requirements.txt
+├── run_demo.py           run one week and compare with the baselines
+├── data/crops.json       crop water needs, seasons, families
+├── src/farm/             models (shared formats), simulation, baselines
+├── src/agent/            the AI modules and the agent that connects them
+├── tests/                automatic tests
+├── experiments/          experiment scripts and results
+└── docs/                 reports, poster, slides
+```
 
-## Team roles
-1. Galiah: problem definition, agent design and app (Chapter 2)
-2. Bayan: crop data and CSP crop planner (Chapter 6)
-3. Remas: hardware, logic rules and A* watering schedule (Chapters 3–4, 8–9)
-4. Ghala: Bayesian network and testing (Chapters 13–14)
-
-## Setup
+## Installation
+Requires Python 3.10 or newer.
 ```bash
 git clone https://github.com/galiahbadokhon/AI-Farm-Station.git
 cd AI-Farm-Station
 pip install -r requirements.txt
 ```
+
+## Usage
+Run the demo:
+```bash
+python run_demo.py
+```
+Run the tests:
+```bash
+python -m pytest tests
+```
+
+## Dependencies
+- Python 3.10+ (standard library only for the agent and simulation)
+- pytest (for the tests)
+
+## Team roles
+1. Galiah: simulation, agent, baselines, website (Chapter 2)
+2. Bayan: CSP crop planner, poster (Chapter 6)
+3. Remas: logic rules, A* scheduler, slides and demo (Chapters 3–4, 8–9)
+4. Ghala: Bayesian network, experiments, GitHub submission (Chapters 13–14)
+
+## References
+S. Russell and P. Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed. Pearson, 2020.

@@ -1,0 +1,20 @@
+from src.farm.models import Action
+from src.farm.simulation import FarmSim, Scenario, run
+from src.farm.baselines import timer_policy
+
+
+def test_soil_model_adds_and_loses_water():
+    sim = FarmSim(Scenario(start_moisture={1: 50.0, 2: 50.0}, hot_days=()))
+    sim.step(Action(water_l={1: 0.5, 2: 0.0}))
+    assert sim.moisture[1] == 50 - 6 + 10
+    assert sim.moisture[2] == 50 - 6
+
+
+def test_never_uses_more_than_budget():
+    r = run(Scenario(weekly_budget_l=2.0), timer_policy)
+    assert r["water_used_l"] <= 2.0
+
+
+def test_missing_fault_returns_none():
+    sim = FarmSim(Scenario(fault={"zone": 1, "type": "missing", "from_day": 1}))
+    assert sim.read().moisture[1] is None
