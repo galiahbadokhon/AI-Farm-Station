@@ -20,7 +20,7 @@ from src.farm.models import ZONES, CropPlan, FarmerInput, load_crops
 
 
 def plan_crops(farmer: FarmerInput, crops=None) -> CropPlan:
-    crops = crops or load_crops()
+    crops = crops or load_crops(farmer.season)
     in_season = [c for c in farmer.wanted_crops if c in crops and farmer.season in crops[c].seasons]
     choice = {}
     for i, z in enumerate(ZONES):

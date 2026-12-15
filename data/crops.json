@@ -1,11 +1,21 @@
 {
-  "_note": "Weekly water need (litres per zone) for growth weeks 1-4. Values are simulation estimates; replace with your own sourced numbers.",
+  "_how": "Weekly water need (L) = Kc x ETo (mm/day) x zone area (m2) x 7 days. 1 mm of water on 1 m2 = 1 L. Computed in src/farm/models.py (load_crops).",
+  "_kc_weeks": "Week 1 = Kc initial; week 2 = average of initial and mid (development stage); weeks 3-4 = Kc mid.",
+  "_sources": {
+    "kc_fao": "R. G. Allen, L. S. Pereira, D. Raes and M. Smith, Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements, FAO Irrigation and Drainage Paper 56, Rome: FAO, 1998, Table 12. Lettuce, spinach, radish and cabbage rows; Kc ini 0.7 is the FAO-56 small vegetables group value.",
+    "kc_pak_choi": "Not listed in FAO-56; uses the cabbage row (same crop family, Brassica).",
+    "kc_basil": "Ghamarnia et al., 'Basil (Ocimum basilicum L.) water use, crop coefficients and SIMDualKc model implementing in a semi-arid climate', lysimeter values for initial, development and middle stages: 0.71, 1.11, 1.39.",
+    "eto": "'Analysis of Evapotranspiration Variability and Trends in the Arabian Peninsula' (FAO-56 Penman-Monteith, Saudi stations 1980-2008): average ETo about 5 mm/day in January and over 15 mm/day in July. Spring and autumn are our interpolation (10 mm/day).",
+    "zone_area": "Our assumption: each planting container is about 0.08 m2 (e.g. 40 x 20 cm). Measure the real containers and update."
+  },
+  "zone_area_m2": 0.08,
+  "eto_mm_per_day": {"winter": 5.0, "spring": 10.0, "summer": 15.0, "autumn": 10.0},
   "crops": {
-    "lettuce":  {"family": "aster",     "seasons": ["winter", "spring", "autumn"], "water_by_week": [1.4, 2.0, 2.6, 2.8]},
-    "pak choi": {"family": "brassica",  "seasons": ["winter", "spring", "autumn"], "water_by_week": [1.4, 2.1, 2.7, 2.9]},
-    "spinach":  {"family": "amaranth",  "seasons": ["winter", "autumn"],           "water_by_week": [1.2, 1.8, 2.3, 2.5]},
-    "radish":   {"family": "brassica",  "seasons": ["winter", "spring", "autumn"], "water_by_week": [1.0, 1.5, 1.9, 2.0]},
-    "basil":    {"family": "mint",      "seasons": ["spring", "summer"],           "water_by_week": [1.2, 1.9, 2.5, 2.7]},
-    "fallow":   {"family": "none",      "seasons": ["winter", "spring", "summer", "autumn"], "water_by_week": [0.0, 0.0, 0.0, 0.0]}
+    "lettuce":  {"family": "aster",    "seasons": ["winter", "spring", "autumn"], "kc": {"ini": 0.70, "mid": 1.00}},
+    "pak choi": {"family": "brassica", "seasons": ["winter", "spring", "autumn"], "kc": {"ini": 0.70, "mid": 1.05}},
+    "spinach":  {"family": "amaranth", "seasons": ["winter", "autumn"],           "kc": {"ini": 0.70, "mid": 1.00}},
+    "radish":   {"family": "brassica", "seasons": ["winter", "spring", "autumn"], "kc": {"ini": 0.70, "mid": 0.90}},
+    "basil":    {"family": "mint",     "seasons": ["spring", "summer"],           "kc": {"ini": 0.71, "dev": 1.11, "mid": 1.39}},
+    "fallow":   {"family": "none",     "seasons": ["winter", "spring", "summer", "autumn"], "kc": {"ini": 0.0, "mid": 0.0}}
   }
 }

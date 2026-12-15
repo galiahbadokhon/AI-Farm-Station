@@ -33,9 +33,24 @@ class Crop:
     water_by_week: list[float]
 
 
-def load_crops(path: str | Path = Path(__file__).resolve().parents[2] / "data" / "crops.json") -> dict[str, Crop]:
-    raw = json.loads(Path(path).read_text())["crops"]
-    return {name: Crop(name=name, **info) for name, info in raw.items()}
+DATA = Path(__file__).resolve().parents[2] / "data" / "crops.json"
+
+
+def load_crops(season: str = "winter", path: str | Path = DATA) -> dict[str, Crop]:
+    """Load crops and compute weekly water need (L) for the season.
+
+    Water per week = Kc x ETo (mm/day) x zone area (m2) x 7.  (1 mm on 1 m2 = 1 L)
+    Week 1 = Kc ini, week 2 = development (given, or average of ini and mid), weeks 3-4 = Kc mid.
+    """
+    raw = json.loads(Path(path).read_text())
+    eto, area = raw["eto_mm_per_day"][season], raw["zone_area_m2"]
+    crops = {}
+    for name, info in raw["crops"].items():
+        kc = info["kc"]
+        dev = kc.get("dev", (kc["ini"] + kc["mid"]) / 2)
+        weekly = [round(k * eto * area * 7, 2) for k in (kc["ini"], dev, kc["mid"], kc["mid"])]
+        crops[name] = Crop(name=name, family=info["family"], seasons=info["seasons"], water_by_week=weekly)
+    return crops
 
 
 @dataclass

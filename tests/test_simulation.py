@@ -18,3 +18,12 @@ def test_never_uses_more_than_budget():
 def test_missing_fault_returns_none():
     sim = FarmSim(Scenario(fault={"zone": 1, "type": "missing", "from_day": 1}))
     assert sim.read().moisture[1] is None
+
+
+def test_crop_water_from_fao_kc():
+    from src.farm.models import load_crops
+    winter = load_crops("winter")
+    # lettuce mid-season: Kc 1.0 x ETo 5 mm/day x 0.08 m2 x 7 days = 2.8 L
+    assert winter["lettuce"].water_by_week[3] == 2.8
+    assert winter["fallow"].water_by_week == [0.0, 0.0, 0.0, 0.0]
+    assert load_crops("summer")["basil"].water_by_week[3] > winter["lettuce"].water_by_week[3]
