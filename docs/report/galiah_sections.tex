@@ -1,0 +1,149 @@
+% Galiah's sections for the ACL report (draft). Paste into the Overleaf ACL template.
+% Needs: \usepackage{graphicx}; upload docs/figures/architecture.png to Overleaf.
+% Numbers come from experiments/outputs (100 seeds) and experiments/csp_results.csv.
+% Rerun `python -m experiments.run_experiments` and update them if any module changes.
+
+\begin{abstract}
+Water is scarce in Saudi Arabia, and small farms often water on a fixed timer or a simple
+moisture threshold. A timer waters soil that is already wet, and a threshold rule trusts a
+sensor even when it has failed. We present AI Farm Station, an agent for a two-zone smart
+planter that plans crops and irrigation within a weekly water budget when farming rules
+conflict and sensor readings may be wrong. A weighted constraint satisfaction problem chooses
+a crop and planting week for each zone, relaxing soft rules such as crop rotation when the
+budget cannot cover every preference. A dynamic Bayesian network checks each soil-moisture
+reading and replaces a faulty one with an estimate. Horn-clause rules decide which zones may
+be watered, and A* search plans the next seven days with the least water. Crop water needs
+come from FAO-56 crop coefficients and Saudi reference evapotranspiration. In simulation over
+eight scenarios and 100 seeds, the agent used 26\% less water than a 0.5~L daily timer in a
+normal week (5.2~L vs.\ 7.0~L) and kept both zones in the target range on 99\% of zone-days,
+compared with 42\% for the timer. With stuck, noisy or missing sensors it stayed in range on
+98--100\% of zone-days. The planner met all hard constraints in 20 test cases in under 2~ms
+each, and the true cause of a symptom was ranked in the top two in 92\% of weekly runs. All
+results come from simulation.
+\end{abstract}
+
+\section{Introduction and Motivation}
+
+Water is one of Saudi Arabia's scarcest resources, and agriculture accounted for 67\% of the
+Kingdom's total water use in 2020 \citep{odnoletkova2023}. Small-scale and home farmers who
+grow food with little water often rely on fixed timers or simple moisture thresholds. A timer
+waters even when the soil is wet. A threshold rule reacts only to today's reading, so it
+cannot spread a limited budget across a week, and it trusts a sensor that has failed. In
+irrigated agriculture, the decision strategy has been shown to affect water use and profit
+more than sensor accuracy alone \citep{kelly2021}.
+
+Three problems make good decisions hard. First, the water budget, the crops the farmer wants,
+the growing seasons and crop rotation cannot always be satisfied together
+(\emph{conflicting rules}). Second, a faulty sensor can report dry soil and cause wasted water,
+or report wet soil and let a plant dry out (\emph{noisy observations}). Third, one symptom,
+such as wilting, can have several causes (\emph{incomplete knowledge}). These are three of the
+adversarial conditions named in the course theme.
+
+Our research question is: \emph{How can a small agent combine constraint satisfaction,
+Bayesian reasoning, logic rules and A* search to plan crops and schedule irrigation within a
+limited water budget, when farming rules conflict and sensor readings may be faulty, and how
+much water can it save compared with a fixed timer?}
+
+We set three objectives in our project proposal. (1) Produce two-zone crop plans with zero
+hard-constraint violations in 20 test scenarios, at least 5 of them over-constrained, each in
+under one second, and report every relaxed rule. (2) Flag at least 90\% of injected sensor
+faults with no more than 10\% false alarms, and rank the true cause of a symptom in the top two
+at least 80\% of the time. (3) Use at least 20\% less water than a timer that gives each zone
+0.5~L every morning, while keeping both zones at 40--60\% moisture on at least 90\% of days.
+The 40--60\% range is a simulation target, not a general crop rule.
+
+The contribution of this work is a single agent that links crop planning, fault handling and
+watering through one weekly water budget. The systems we reviewed solve these tasks separately
+(Section~\ref{sec:related}). Our agent also explains its trade-offs: it lists every rule it
+relaxes, and it reports symptom causes as a ranking, not a diagnosis.
+
+\section{Agent Architecture and Environment Design}
+\label{sec:architecture}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{architecture.png}
+\caption{Architecture of AI Farm Station. Steps 1--9 run from the farmer's input to offline
+evaluation. The crop plan is made once per season; steps 3--8 repeat every morning.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Agent Design}
+
+AI Farm Station is a deliberative, goal-based agent that senses, reasons and acts
+\citep{russell2020}. Figure~\ref{fig:architecture} shows its nine steps. Once per season, the
+farmer enters the season, the wanted crops in order of preference, last season's crops and the
+weekly water budget in litres (step~1), and the CSP planner chooses a crop and planting week
+for each zone (step~2). Every morning, the agent reads the tank level, the two soil-moisture
+sensors and any symptom the farmer reports (step~3). The Bayesian network checks each reading
+and gives a trusted moisture estimate (step~4). The logic rules use that estimate and the tank
+level to decide which zones may be watered (step~5). A* then plans the next seven days and the
+agent carries out only today's dose (step~6), through the pump and valves (step~7). Watering
+changes the soil, so the next morning the agent reads and replans again (step~8). All results
+are measured offline in simulation (step~9).
+
+Two design choices matter for the adversarial conditions. First, the logic rules only
+\emph{permit} watering; A* decides how much. A faulty reading therefore cannot by itself cause
+watering of a zone the rules forbid. Second, an untrusted reading is replaced by the network's
+estimate instead of skipping the zone, so a broken sensor does not leave a plant unwatered.
+
+\subsection{Environment}
+
+Following the properties in \citet{russell2020}, the environment is \emph{partially observable}
+(the agent sees only sensor readings, which may be wrong, and is not told whether a day is
+hot), \emph{stochastic} (sensor noise, faults, hot days and symptom causes are random),
+\emph{sequential} (today's watering changes tomorrow's soil and budget), \emph{dynamic} (the
+budget can be cut mid-week) and \emph{discrete} in its actions (0, 0.25 or 0.5~L per zone per
+day). It has a single agent.
+
+\paragraph{Soil and water model.} Each zone's moisture follows
+\[
+m_{t+1} = m_t - \textit{loss}_t + 20 \cdot \textit{litres}_t ,
+\]
+where 1~L raises moisture by 20 percentage points, and $\textit{loss}_t$ is 6 points on a normal
+day and 9 on a hot day. Water given is limited by both the tank and the remaining weekly budget,
+which are tracked separately.
+
+\paragraph{Crop water needs.} A crop's weekly need in litres is
+$K_c \times ET_o \times A \times 7$, where $K_c$ is the crop coefficient, $ET_o$ the reference
+evapotranspiration in mm/day and $A$ the zone area in m$^2$ (1~mm on 1~m$^2$ is 1~L). $K_c$
+values come from FAO-56 Table~12 \citep{allen1998}: lettuce and spinach 1.00, radish 0.90 and
+cabbage 1.05 at mid-season, all 0.7 at planting. Pak choi uses the cabbage value, as it is not
+listed and is in the same family, and basil uses lysimeter values from \citet{ghamarnia2015}.
+$ET_o$ is about 5~mm/day in winter and over 15~mm/day in summer in Saudi Arabia
+\citep{elnesr2010}; spring and autumn use our interpolated value of 10~mm/day. We assume a zone
+area of 0.08~m$^2$. For winter crops these needs equal a loss of 5.6--8.4 points per day, which
+the simulation's 6- and 9-point values bracket; an automatic test checks this.
+
+\paragraph{Adversarial conditions in the simulation.} A scenario can inject a sensor fault from a
+given day: a \emph{stuck} sensor repeats its last value, an \emph{out-of-range} sensor reports
+$-5$ or 130\%, a \emph{missing} reading returns nothing, and a \emph{noisy} sensor adds Gaussian
+noise with a standard deviation of 12 points. A scenario can also cut the budget mid-week or set
+a budget too small for any crop. Each run draws a random symptom cause (water stress, disease or
+nutrient lack), shown to the farmer as wilting on day~4.
+
+\paragraph{Baselines and ground truth.} The agent is compared with a timer (0.5~L per zone every
+morning) and a threshold rule (0.5~L when the reading is below 40\%), and with an oracle that
+sees the true moisture. Each module also has its own baseline: plain backtracking and a greedy
+planner for the CSP, uniform-cost search for A*, and a range and stuck-value check for the
+Bayesian network.
+
+% --- Add to the bibliography (.bib) -------------------------------------------
+% @article{odnoletkova2023, author={Odnoletkova, N. and Patzek, T. W.}, title={Water resources in
+%   Saudi Arabia: Trends in rainfall, water consumption, and analysis of agricultural water footprint},
+%   journal={npj Sustainable Agriculture}, volume={1}, number={7}, year={2023},
+%   doi={10.1038/s44264-023-00006-w}}
+% @article{kelly2021, author={Kelly, T. D. and Foster, T. and Schultz, D. M. and Mieno, T.},
+%   title={The effect of soil-moisture uncertainty on irrigation water use and farm profits},
+%   journal={Advances in Water Resources}, volume={154}, pages={103982}, year={2021},
+%   doi={10.1016/j.advwatres.2021.103982}}
+% @book{russell2020, author={Russell, S. and Norvig, P.}, title={Artificial Intelligence: A Modern
+%   Approach}, edition={4th}, publisher={Pearson}, year={2020}}
+% @techreport{allen1998, author={Allen, R. G. and Pereira, L. S. and Raes, D. and Smith, M.},
+%   title={Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements},
+%   institution={FAO}, number={Irrigation and Drainage Paper 56}, address={Rome}, year={1998}}
+% @article{ghamarnia2015, CHECK: authors, journal, year and pages from the paper itself:
+%   "Basil (Ocimum basilicum L.) water use, crop coefficients and SIMDualKc model implementing in a
+%   semi-arid climate"}
+% @article{elnesr2010, CHECK: authors, journal, year from the paper itself:
+%   "Analysis of evapotranspiration variability and trends in the Arabian Peninsula"}
