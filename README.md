@@ -34,8 +34,9 @@ AI-Farm-Station/
 ├── src/farm/             models (shared formats), simulation, baselines
 ├── src/agent/            the AI modules and the agent that connects them
 ├── tests/                automatic tests
-├── experiments/          experiment scripts and results
-└── docs/                 reports, poster, slides
+├── experiments/          experiment scripts; results and charts in experiments/outputs/
+├── slides/               presentation slides
+└── docs/                 website (index.html), reports, report sections (report/), figures
 ```
 
 ## Installation
@@ -55,10 +56,27 @@ Run the tests:
 ```bash
 python -m pytest tests
 ```
+Run all experiments (about 4 minutes) and redraw the charts:
+```bash
+python -m experiments.run_experiments
+python -m experiments.make_charts
+python -m experiments.run_csp_experiments
+```
+Results are saved in `experiments/outputs/` and `experiments/csp_results.csv`.
+
+## Results (simulation, 100 seeds per scenario)
+- Normal week: the agent used 5.2 L vs 7.0 L for a 0.5 L daily timer (26% less) and kept both zones at 40–60% moisture on 99% of zone-days (timer: 42%).
+- Stuck, noisy or missing sensor: 98–100% of zone-days in range.
+- CSP planner: zero hard-rule violations in 20 cases, each under 2 ms.
+- Symptom ranking: the true cause was in the top two in 92% of weekly runs.
+
+## Website
+Project website: https://galiahbadokhon.github.io/AI-Farm-Station/
 
 ## Dependencies
 - Python 3.10+ (standard library only for the agent and simulation)
 - pytest (for the tests)
+- matplotlib (for the charts)
 
 ## Team roles
 1. Galiah: simulation, agent, baselines, website (Chapter 2)
