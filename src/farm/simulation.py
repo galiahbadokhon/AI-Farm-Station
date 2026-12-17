@@ -1,7 +1,14 @@
 """Farm simulation: soil model, tank, 7-day loop, fault and symptom injection.
 
-Owner: Ghalia.
+Owner: Galiah.
 Soil model (Report 3): next moisture = moisture - daily loss + water added.
+
+Link to the crop data (data/crops.json):
+  A crop's daily water need in litres, times GAIN_PER_LITRE, is the moisture it removes
+  per day. For the winter crops (FAO-56 Kc, ETo 5 mm/day, 0.08 m2 zone) this is
+  5.6-8.4 % per day from planting to full size, so BASE_LOSS (6 %) and HOT_LOSS (9 %)
+  bracket it. The Bayesian network (bayes_net.py) relies on these two values, so they
+  stay fixed; tests/test_simulation.py checks they still match the crop data.
 """
 from __future__ import annotations
 
