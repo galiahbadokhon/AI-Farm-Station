@@ -1,81 +1,81 @@
 scenario,policy,seeds,water_l,in_range_pct,wrong_action_pct
-normal,timer,10,7.0,37.86,97.86
-normal,threshold,10,3.55,35.0,27.14
-normal,simple_check,10,4.2,80.72,5.71
-normal,bayes_net,10,4.2,80.72,5.71
-normal,oracle,10,4.15,79.29,0.0
-30% budget cut,timer,10,4.9,61.43,97.86
-30% budget cut,threshold,10,3.55,35.0,27.14
-30% budget cut,simple_check,10,4.18,80.72,5.71
-30% budget cut,bayes_net,10,4.18,80.72,5.71
-30% budget cut,oracle,10,4.14,79.29,0.0
-impossible budget,timer,10,1.0,33.57,38.57
-impossible budget,threshold,10,1.0,19.29,15.0
-impossible budget,simple_check,10,1.0,32.14,2.86
-impossible budget,bayes_net,10,1.0,32.14,2.86
-impossible budget,oracle,10,1.0,31.43,0.0
-mid-week budget cut,timer,10,4.0,68.57,93.57
-mid-week budget cut,threshold,10,3.55,35.0,27.14
-mid-week budget cut,simple_check,10,3.9,76.43,5.71
-mid-week budget cut,bayes_net,10,3.9,76.43,5.71
-mid-week budget cut,oracle,10,3.9,75.72,0.0
-stuck sensor,timer,10,7.0,37.86,97.86
-stuck sensor,threshold,10,2.35,32.14,47.86
-stuck sensor,simple_check,10,4.15,78.57,30.0
-stuck sensor,bayes_net,10,4.1,72.86,15.71
-stuck sensor,oracle,10,4.15,79.29,0.0
-noisy sensor,timer,10,7.0,37.86,97.86
-noisy sensor,threshold,10,3.45,37.14,28.57
-noisy sensor,simple_check,10,3.9,61.43,14.29
-noisy sensor,bayes_net,10,3.9,60.0,19.29
-noisy sensor,oracle,10,4.15,79.29,0.0
-missing readings,timer,10,7.0,37.86,97.86
-missing readings,threshold,10,1.8,25.0,52.86
-missing readings,simple_check,10,2.75,58.57,40.0
-missing readings,bayes_net,10,4.05,72.14,13.57
-missing readings,oracle,10,4.15,79.29,0.0
-stuck + budget cut,timer,10,4.0,68.57,93.57
-stuck + budget cut,threshold,10,2.25,32.14,47.86
-stuck + budget cut,simple_check,10,3.45,73.57,29.29
-stuck + budget cut,bayes_net,10,3.88,70.0,15.71
-stuck + budget cut,oracle,10,3.9,75.72,0.0
-normal,timer,100,7.0,42.29,97.36
-normal,threshold,100,3.69,37.57,28.86
-normal,simple_check,100,4.23,81.43,7.29
-normal,bayes_net,100,4.23,81.36,7.43
-normal,oracle,100,4.25,82.93,0.0
-30% budget cut,timer,100,4.9,67.71,97.36
-30% budget cut,threshold,100,3.69,37.57,28.86
-30% budget cut,simple_check,100,4.22,81.43,7.29
-30% budget cut,bayes_net,100,4.22,81.36,7.43
-30% budget cut,oracle,100,4.25,82.93,0.0
-impossible budget,timer,100,1.0,32.28,37.5
-impossible budget,threshold,100,1.0,19.72,16.57
-impossible budget,simple_check,100,1.0,31.36,3.5
-impossible budget,bayes_net,100,1.0,31.36,3.5
-impossible budget,oracle,100,1.0,31.57,0.0
-mid-week budget cut,timer,100,4.0,74.21,92.86
-mid-week budget cut,threshold,100,3.67,37.43,28.86
-mid-week budget cut,simple_check,100,3.96,77.71,7.29
-mid-week budget cut,bayes_net,100,3.97,77.64,7.43
-mid-week budget cut,oracle,100,3.96,78.79,0.0
-stuck sensor,timer,100,7.0,42.29,97.36
-stuck sensor,threshold,100,2.67,35.64,46.64
-stuck sensor,simple_check,100,3.81,71.93,31.43
-stuck sensor,bayes_net,100,4.1,70.57,14.93
-stuck sensor,oracle,100,4.25,82.93,0.0
-noisy sensor,timer,100,7.0,42.29,97.36
-noisy sensor,threshold,100,3.54,36.86,30.93
-noisy sensor,simple_check,100,4.02,69.14,16.64
-noisy sensor,bayes_net,100,4.09,69.43,18.5
-noisy sensor,oracle,100,4.25,82.93,0.0
-missing readings,timer,100,7.0,42.29,97.36
-missing readings,threshold,100,1.94,27.14,54.28
-missing readings,simple_check,100,2.94,58.43,40.78
-missing readings,bayes_net,100,4.14,71.86,15.93
-missing readings,oracle,100,4.25,82.93,0.0
-stuck + budget cut,timer,100,4.0,74.21,92.86
-stuck + budget cut,threshold,100,2.51,34.93,46.43
-stuck + budget cut,simple_check,100,3.27,68.64,30.93
-stuck + budget cut,bayes_net,100,3.92,68.0,14.93
-stuck + budget cut,oracle,100,3.96,78.79,0.0
+normal,timer,10,7.0,37.86,91.43
+normal,threshold,10,3.55,35.0,76.43
+normal,simple_check,10,5.08,99.29,17.14
+normal,bayes_net,10,5.08,99.29,17.14
+normal,oracle,10,5.15,100.0,0.0
+30% budget cut,timer,10,4.9,61.43,99.29
+30% budget cut,threshold,10,3.55,35.0,72.86
+30% budget cut,simple_check,10,4.4,97.14,24.28
+30% budget cut,bayes_net,10,4.4,97.14,24.28
+30% budget cut,oracle,10,4.35,97.86,0.0
+impossible budget,timer,10,1.0,33.57,99.29
+impossible budget,threshold,10,1.0,19.29,81.43
+impossible budget,simple_check,10,0.95,34.29,10.71
+impossible budget,bayes_net,10,0.95,34.29,10.71
+impossible budget,oracle,10,0.9,35.0,0.0
+mid-week budget cut,timer,10,4.0,68.57,94.28
+mid-week budget cut,threshold,10,3.55,35.0,75.0
+mid-week budget cut,simple_check,10,3.85,92.86,18.57
+mid-week budget cut,bayes_net,10,3.85,92.86,18.57
+mid-week budget cut,oracle,10,3.88,92.86,0.0
+stuck sensor,timer,10,7.0,37.86,91.43
+stuck sensor,threshold,10,2.35,32.14,55.71
+stuck sensor,simple_check,10,5.15,97.14,20.0
+stuck sensor,bayes_net,10,5.0,100.0,20.72
+stuck sensor,oracle,10,5.15,100.0,0.0
+noisy sensor,timer,10,7.0,37.86,91.43
+noisy sensor,threshold,10,3.45,37.14,68.57
+noisy sensor,simple_check,10,3.6,70.72,29.29
+noisy sensor,bayes_net,10,4.95,98.57,23.57
+noisy sensor,oracle,10,5.15,100.0,0.0
+missing readings,timer,10,7.0,37.86,91.43
+missing readings,threshold,10,1.8,25.0,54.29
+missing readings,simple_check,10,4.9,91.43,25.0
+missing readings,bayes_net,10,5.05,100.0,20.72
+missing readings,oracle,10,5.15,100.0,0.0
+stuck + budget cut,timer,10,4.0,68.57,94.28
+stuck + budget cut,threshold,10,2.25,32.14,54.29
+stuck + budget cut,simple_check,10,3.98,90.0,24.29
+stuck + budget cut,bayes_net,10,3.85,93.57,25.71
+stuck + budget cut,oracle,10,3.88,92.86,0.0
+normal,timer,100,7.0,42.29,88.93
+normal,threshold,100,3.69,37.57,74.14
+normal,simple_check,100,5.18,99.14,15.43
+normal,bayes_net,100,5.18,99.14,15.43
+normal,oracle,100,5.27,100.0,0.0
+30% budget cut,timer,100,4.9,67.71,98.21
+30% budget cut,threshold,100,3.69,37.57,73.36
+30% budget cut,simple_check,100,4.41,96.0,21.14
+30% budget cut,bayes_net,100,4.41,96.0,21.07
+30% budget cut,oracle,100,4.42,98.0,0.0
+impossible budget,timer,100,1.0,32.28,99.14
+impossible budget,threshold,100,1.0,19.72,80.5
+impossible budget,simple_check,100,0.92,32.64,7.57
+impossible budget,bayes_net,100,0.92,32.57,7.64
+impossible budget,oracle,100,0.92,33.57,0.0
+mid-week budget cut,timer,100,4.0,74.21,92.5
+mid-week budget cut,threshold,100,3.67,37.43,73.14
+mid-week budget cut,simple_check,100,3.87,90.21,16.14
+mid-week budget cut,bayes_net,100,3.87,90.07,16.36
+mid-week budget cut,oracle,100,3.92,92.79,0.0
+stuck sensor,timer,100,7.0,42.29,88.93
+stuck sensor,threshold,100,2.67,35.64,54.0
+stuck sensor,simple_check,100,5.24,97.07,24.64
+stuck sensor,bayes_net,100,5.13,99.64,22.21
+stuck sensor,oracle,100,5.27,100.0,0.0
+noisy sensor,timer,100,7.0,42.29,88.93
+noisy sensor,threshold,100,3.54,36.86,68.57
+noisy sensor,simple_check,100,3.97,77.43,30.07
+noisy sensor,bayes_net,100,5.08,97.79,25.64
+noisy sensor,oracle,100,5.27,100.0,0.0
+missing readings,timer,100,7.0,42.29,88.93
+missing readings,threshold,100,1.94,27.14,51.71
+missing readings,simple_check,100,4.99,89.79,32.43
+missing readings,bayes_net,100,5.16,99.64,20.57
+missing readings,oracle,100,5.27,100.0,0.0
+stuck + budget cut,timer,100,4.0,74.21,92.5
+stuck + budget cut,threshold,100,2.51,34.93,54.5
+stuck + budget cut,simple_check,100,3.91,87.21,27.79
+stuck + budget cut,bayes_net,100,3.87,90.36,24.5
+stuck + budget cut,oracle,100,3.92,92.79,0.0
