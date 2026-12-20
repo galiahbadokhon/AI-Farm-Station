@@ -46,7 +46,7 @@ figcaption{color:var(--muted);font-size:14px;margin-top:8px}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
 .chart h3{margin:0 0 14px;font-size:16px}
-.row{display:grid;grid-template-columns:130px 1fr 56px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.row{display:grid;grid-template-columns:130px 1fr 78px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
 .track{height:18px;background:var(--line);border-radius:4px;overflow:hidden}
 .fill{height:100%;background:var(--bar);border-radius:4px;transition:width .4s ease}
 .row.agent .fill{background:var(--bar-agent)}
@@ -60,7 +60,7 @@ th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
 .member .avatar{width:48px;height:48px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;margin-bottom:12px}
 footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
-@media (max-width:520px){.row{grid-template-columns:96px 1fr 50px}header.hero{padding-top:40px}}
+@media (max-width:520px){.row{grid-template-columns:96px 1fr 68px}header.hero{padding-top:40px}}
 @media (prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
 </head>
@@ -68,7 +68,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
 
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">CS3081 Artificial Intelligence · Fall 2026</p>
+    <p class="eyebrow">CS3081 Artificial Intelligence · Group 6, Section 1 · Fall 2026</p>
     <h1>AI Farm Station</h1>
     <p class="lead">An AI agent for a two-zone smart planter that plans crops and watering within a weekly water budget, even when farming rules conflict and soil sensors give wrong readings.</p>
     <div class="links">
@@ -83,12 +83,12 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
 <section aria-labelledby="h-findings">
   <div class="wrap">
     <h2 id="h-findings">Key findings</h2>
-    <p class="sub">Simulated one-week runs, 100 random seeds per scenario. All results come from simulation, not the physical prototype.</p>
+    <p class="sub">Simulated one-week runs, 100 random seeds per scenario (mean ± SD). Planted zones only; all results come from simulation.</p>
     <div class="stats">
-      <div class="stat"><b>26%</b><span>less water than a 0.5 L daily timer in a normal week (5.2 L vs 7.0 L)</span></div>
-      <div class="stat"><b>99%</b><span>of zone-days in the 40–60% moisture range, vs 42% for the timer</span></div>
-      <div class="stat"><b>98–100%</b><span>in range with a stuck, noisy or missing sensor</span></div>
-      <div class="stat"><b>0</b><span>hard-rule violations in 20 crop-planning cases, each solved in under 2 ms</span></div>
+      <div class="stat"><b>37%</b><span>less water than a 0.5 L daily timer in a normal week (4.38 ± 0.31 L vs 7.00 L)</span></div>
+      <div class="stat"><b>97.8%</b><span>of planted zone-days in 40–60% moisture (± 3.5%), vs 42.3% for the timer</span></div>
+      <div class="stat"><b>90–96%</b><span>in range with a stuck, noisy or missing sensor (vs 68–73% simple check)</span></div>
+      <div class="stat"><b>25.8%</b><span>fewer A* nodes than UCS, with 0 wet-soil doses and 0 over-limit requests</span></div>
     </div>
   </div>
 </section>
@@ -100,7 +100,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
     <div class="grid3">
       <div class="card"><span class="tag">Conflicting rules</span><h3>Not every wish fits the budget</h3><p>The water budget, wanted crops, seasons and crop rotation can't always all be met. The agent relaxes the least important rule and says which.</p></div>
       <div class="card"><span class="tag">Noisy observations</span><h3>Sensors can lie</h3><p>A sensor can get stuck, go out of range, stop reporting or turn noisy. The agent checks each reading before trusting it.</p></div>
-      <div class="card"><span class="tag">Incomplete knowledge</span><h3>One symptom, many causes</h3><p>Wilting can mean water stress, disease or a nutrient lack. The agent ranks the likely causes instead of guessing one.</p></div>
+      <div class="card"><span class="tag">Incomplete knowledge</span><h3>One symptom, many causes</h3><p>Wilting, yellowing or leaf spots can come from water stress, disease or nutrient lack. The agent ranks likely causes instead of guessing one.</p></div>
     </div>
   </div>
 </section>
@@ -108,17 +108,17 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
 <section aria-labelledby="h-how">
   <div class="wrap">
     <h2 id="h-how">How it works</h2>
-    <p class="sub">Four classical AI techniques, one per course topic, work together every morning.</p>
+    <p class="sub">Four classical AI techniques share one weekly water budget and run together every morning.</p>
     <div class="grid3" style="margin-bottom:24px">
-      <div class="card"><span class="tag">Chapter 6</span><h3>CSP crop planner</h3><p>AC-3, then backtracking with MRV, LCV and forward checking picks a crop and planting week per zone. Min-conflicts repairs the plan after a budget cut.</p></div>
-      <div class="card"><span class="tag">Chapters 13–14</span><h3>Bayesian network</h3><p>Estimates the chance a sensor is faulty and the true moisture, using variable elimination. Ranks symptom causes.</p></div>
-      <div class="card"><span class="tag">Chapters 8–9</span><h3>Logic safety rules</h3><p>Horn clauses with forward chaining decide which zones may be watered; backward chaining explains each decision.</p></div>
-      <div class="card"><span class="tag">Chapters 3–4</span><h3>A* watering scheduler</h3><p>Plans the next 7 days with the least water, using an admissible heuristic: the litres each dry zone still needs.</p></div>
-      <div class="card"><span class="tag">Chapter 2</span><h3>The agent and its world</h3><p>A partially observable, stochastic, sequential environment. Crop water needs come from FAO-56 crop coefficients.</p></div>
+      <div class="card"><span class="tag">Chapter 6</span><h3>CSP crop planner</h3><p>AC-3, then backtracking with MRV, LCV and forward checking picks a crop and planting week per zone. Leaves zones fallow (0 L) when water is too scarce.</p></div>
+      <div class="card"><span class="tag">Chapters 13–14</span><h3>Bayesian network</h3><p>50-bin dynamic network detects stuck, out-of-range, missing and noisy readings with exact variable elimination, and ranks symptom causes.</p></div>
+      <div class="card"><span class="tag">Chapters 8–9</span><h3>Logic safety rules</h3><p>Horn clauses with forward chaining enforce tank, budget, fallow and uncertainty safety limits; backward chaining explains every decision.</p></div>
+      <div class="card"><span class="tag">Chapters 3–4</span><h3>A* watering scheduler</h3><p>Plans the next 7 days using next week's budget, cutting relaxed-goal fallbacks from 80% to 16.7% and saving 25.8% of expanded nodes vs UCS.</p></div>
+      <div class="card"><span class="tag">Chapter 2</span><h3>The agent and its world</h3><p>A partially observable, stochastic, sequential, dynamic environment grounded in FAO-56 crop coefficients.</p></div>
     </div>
     <figure>
-      <img src="figures/architecture.png" alt="Architecture diagram: farmer input and daily readings flow into the CSP planner, Bayesian network, logic rules and A* scheduler, which produce the crop plan, watering plan, pump actions and alerts, followed by offline evaluation." loading="lazy">
-      <figcaption>Architecture: steps 1–9 from the farmer's input to offline evaluation.</figcaption>
+      <img src="figures/architecture.png" alt="Architecture diagram: farmer input and daily readings flow into the CSP planner, Bayesian network, logic rules and A* scheduler, evaluated across 8 scenarios and 100 seeds." loading="lazy">
+      <figcaption>Architecture: steps 1–9 from farmer input to offline evaluation across 8 scenarios × 100 seeds.</figcaption>
     </figure>
   </div>
 </section>
@@ -126,10 +126,10 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
 <section id="results" aria-labelledby="h-results">
   <div class="wrap">
     <h2 id="h-results">Results by scenario</h2>
-    <p class="sub">Pick a scenario to compare the agent with simpler methods. "Agent" uses the Bayesian network; "Agent, simple check" swaps it for a basic range and stuck-value check. The oracle sees the true soil moisture and shows the best possible.</p>
+    <p class="sub">Pick a scenario to compare the agent with simpler methods (100 seeds, planted zone-days). "Agent" uses the Bayesian network; "Agent, simple check" swaps it for a basic range and stuck-value check. The oracle sees the true soil moisture.</p>
     <div class="tabs" id="tabs" role="group" aria-label="Scenario"></div>
     <div class="charts">
-      <div class="chart"><h3>Zone-days in the 40–60% range (higher is better)</h3><div id="c-range"></div></div>
+      <div class="chart"><h3>Planted zone-days in 40–60% (higher is better)</h3><div id="c-range"></div></div>
       <div class="chart"><h3>Water used in the week, litres</h3><div id="c-water"></div></div>
     </div>
     <p class="note" id="note"></p>
@@ -139,20 +139,20 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
 <section aria-labelledby="h-faults">
   <div class="wrap">
     <h2 id="h-faults">Catching faulty sensors</h2>
-    <p class="sub">500 cases per fault type and 1,500 clean readings. Error is how far the moisture the agent used was from the truth.</p>
+    <p class="sub">500 cases per fault type and 1,500 clean readings. Error is the mean gap between the moisture used and the truth.</p>
     <div style="overflow-x:auto">
     <table>
       <thead><tr><th>Reading</th><th class="n">Flagged: network</th><th class="n">Flagged: simple check</th><th class="n">Error: network</th><th class="n">Error: simple check</th></tr></thead>
       <tbody>
-        <tr><td>Stuck</td><td class="n">96.0%</td><td class="n">100.0%</td><td class="n">1.6</td><td class="n">4.7</td></tr>
-        <tr><td>Out of range</td><td class="n">100.0%</td><td class="n">100.0%</td><td class="n">1.8</td><td class="n">5.7</td></tr>
-        <tr><td>Missing</td><td class="n">100.0%</td><td class="n">100.0%</td><td class="n">1.8</td><td class="n">5.6</td></tr>
-        <tr><td>Noisy</td><td class="n">76.0%</td><td class="n">0.4%</td><td class="n">2.7</td><td class="n">9.6</td></tr>
-        <tr><td>Clean (false alarms)</td><td class="n">0.6%</td><td class="n">0.7%</td><td class="n">0.8</td><td class="n">0.8</td></tr>
+        <tr><td>Stuck</td><td class="n">96.0%</td><td class="n">100.0%</td><td class="n">1.59</td><td class="n">4.74</td></tr>
+        <tr><td>Out of range</td><td class="n">100.0%</td><td class="n">100.0%</td><td class="n">1.81</td><td class="n">5.76</td></tr>
+        <tr><td>Missing</td><td class="n">100.0%</td><td class="n">100.0%</td><td class="n">1.74</td><td class="n">5.64</td></tr>
+        <tr><td>Noisy</td><td class="n">71.8%</td><td class="n">0.4%</td><td class="n">2.80</td><td class="n">9.07</td></tr>
+        <tr><td>Clean (false alarms)</td><td class="n">0.5%</td><td class="n">0.7%</td><td class="n">0.81</td><td class="n">0.81</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="note">The network's moisture estimate is about three times closer to the truth, and it is the only method that catches noisy sensors.</p>
+    <p class="note">The network's moisture estimate is about three times closer to the truth, and it is the only method that catches noisy sensors. Across 800 weekly runs with independent, moisture-correlated symptoms, the true cause ranked in the top two 85.8% of the time.</p>
   </div>
 </section>
 
@@ -164,7 +164,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
       <a class="card" style="text-decoration:none;color:inherit" href="CS3081_Report2_Literature_Review.pdf"><span class="tag">Report 2</span><h3>Literature review</h3><p>Related work and the research gap.</p></a>
       <a class="card" style="text-decoration:none;color:inherit" href="CS3081_Report3_Proposed_Solution.pdf"><span class="tag">Report 3</span><h3>Proposed solution</h3><p>Architecture and AI methodology.</p></a>
     </div>
-    <p class="note">The final technical report (ACL format) will be linked here when it is submitted.</p>
+    <p class="note">Updated final report LaTeX source is in <a href="https://github.com/galiahbadokhon/AI-Farm-Station/tree/main/docs/report"><code>docs/report/main.tex</code></a> (ready to compile in Overleaf).</p>
   </div>
 </section>
 
@@ -172,43 +172,53 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px}
   <div class="wrap">
     <h2 id="h-team">Team</h2>
     <div class="team">
-      <div class="card member"><div class="avatar" aria-hidden="true">G</div><h3>Galiah</h3><p>Simulation, agent integration, environment design and this website.</p></div>
-      <div class="card member"><div class="avatar" aria-hidden="true">B</div><h3>Bayan</h3><p>CSP crop planner, CSP experiments and the poster.</p></div>
-      <div class="card member"><div class="avatar" aria-hidden="true">R</div><h3>Remas</h3><p>Logic safety rules, A* watering scheduler, slides and live demo.</p></div>
-      <div class="card member"><div class="avatar" aria-hidden="true">G</div><h3>Ghala</h3><p>Bayesian network, full experiments and charts, GitHub submission.</p></div>
+      <div class="card member"><div class="avatar" aria-hidden="true">G</div><h3>Galiah Badokhon</h3><p>S24109427 · Simulation, agent integration, environment design and website.</p></div>
+      <div class="card member"><div class="avatar" aria-hidden="true">B</div><h3>Bayan Abduldaym</h3><p>S24109196 · CSP crop planner, CSP experiments and poster.</p></div>
+      <div class="card member"><div class="avatar" aria-hidden="true">R</div><h3>Remas Rawas</h3><p>S24109161 · Logic safety rules, A* watering scheduler, slides and demo.</p></div>
+      <div class="card member"><div class="avatar" aria-hidden="true">G</div><h3>Ghala Bin Salim</h3><p>S24109159 · Bayesian network, full experiments and charts, GitHub integration.</p></div>
     </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap">CS3081 Artificial Intelligence, Effat University, Fall 2026 · Instructor: Dr. Naila Marir · Textbook: Russell &amp; Norvig, <i>Artificial Intelligence: A Modern Approach</i>, 4th ed.</div>
+  <div class="wrap">CS3081 Artificial Intelligence, Effat University, Fall 2026 · Group 6, Section 1 · Instructor: Dr. Naila Marir · Textbook: Russell &amp; Norvig, <i>Artificial Intelligence: A Modern Approach</i>, 4th ed.</div>
 </footer>
 
 <script>
-const DATA={"normal":{"timer":{"water":7.0,"inrange":42.29},"threshold":{"water":3.69,"inrange":37.57},"simple_check":{"water":5.18,"inrange":99.14},"bayes_net":{"water":5.18,"inrange":99.14},"oracle":{"water":5.27,"inrange":100.0}},"30% budget cut":{"timer":{"water":4.9,"inrange":67.71},"threshold":{"water":3.69,"inrange":37.57},"simple_check":{"water":4.41,"inrange":96.0},"bayes_net":{"water":4.41,"inrange":96.0},"oracle":{"water":4.42,"inrange":98.0}},"impossible budget":{"timer":{"water":1.0,"inrange":32.28},"threshold":{"water":1.0,"inrange":19.72},"simple_check":{"water":0.92,"inrange":32.64},"bayes_net":{"water":0.92,"inrange":32.57},"oracle":{"water":0.92,"inrange":33.57}},"mid-week budget cut":{"timer":{"water":4.0,"inrange":74.21},"threshold":{"water":3.67,"inrange":37.43},"simple_check":{"water":3.87,"inrange":90.21},"bayes_net":{"water":3.87,"inrange":90.07},"oracle":{"water":3.92,"inrange":92.79}},"stuck sensor":{"timer":{"water":7.0,"inrange":42.29},"threshold":{"water":2.67,"inrange":35.64},"simple_check":{"water":5.24,"inrange":97.07},"bayes_net":{"water":5.13,"inrange":99.64},"oracle":{"water":5.27,"inrange":100.0}},"noisy sensor":{"timer":{"water":7.0,"inrange":42.29},"threshold":{"water":3.54,"inrange":36.86},"simple_check":{"water":3.97,"inrange":77.43},"bayes_net":{"water":5.08,"inrange":97.79},"oracle":{"water":5.27,"inrange":100.0}},"missing readings":{"timer":{"water":7.0,"inrange":42.29},"threshold":{"water":1.94,"inrange":27.14},"simple_check":{"water":4.99,"inrange":89.79},"bayes_net":{"water":5.16,"inrange":99.64},"oracle":{"water":5.27,"inrange":100.0}},"stuck + budget cut":{"timer":{"water":4.0,"inrange":74.21},"threshold":{"water":2.51,"inrange":34.93},"simple_check":{"water":3.91,"inrange":87.21},"bayes_net":{"water":3.87,"inrange":90.36},"oracle":{"water":3.92,"inrange":92.79}}};
+const DATA={
+  "normal":{"timer":{"water":7.0,"inrange":42.29,"sd":17.31},"threshold":{"water":3.69,"inrange":38.0,"sd":7.06},"simple_check":{"water":4.38,"inrange":97.72,"sd":3.48},"bayes_net":{"water":4.38,"inrange":97.79,"sd":3.45},"oracle":{"water":4.37,"inrange":99.79,"sd":1.22}},
+  "30% budget cut":{"timer":{"water":4.9,"inrange":67.71,"sd":21.56},"threshold":{"water":3.69,"inrange":38.0,"sd":7.06},"simple_check":{"water":4.47,"inrange":96.79,"sd":6.26},"bayes_net":{"water":4.47,"inrange":96.86,"sd":6.25},"oracle":{"water":4.49,"inrange":99.71,"sd":1.4}},
+  "mid-week budget cut":{"timer":{"water":4.0,"inrange":74.21,"sd":15.28},"threshold":{"water":3.67,"inrange":37.71,"sd":7.22},"simple_check":{"water":3.76,"inrange":86.29,"sd":11.32},"bayes_net":{"water":3.78,"inrange":86.64,"sd":11.05},"oracle":{"water":3.79,"inrange":89.79,"sd":10.31}},
+  "impossible budget":{"timer":{"water":1.0,"inrange":null,"sd":null},"threshold":{"water":1.0,"inrange":null,"sd":null},"simple_check":{"water":0.0,"inrange":null,"sd":null},"bayes_net":{"water":0.0,"inrange":null,"sd":null},"oracle":{"water":0.0,"inrange":null,"sd":null}},
+  "stuck sensor":{"timer":{"water":7.0,"inrange":42.29,"sd":17.31},"threshold":{"water":2.68,"inrange":35.79,"sd":12.96},"simple_check":{"water":3.91,"inrange":72.57,"sd":10.53},"bayes_net":{"water":4.27,"inrange":94.43,"sd":5.4},"oracle":{"water":4.37,"inrange":99.79,"sd":1.22}},
+  "noisy sensor":{"timer":{"water":7.0,"inrange":42.29,"sd":17.31},"threshold":{"water":3.58,"inrange":36.57,"sd":13.14},"simple_check":{"water":3.36,"inrange":71.72,"sd":13.09},"bayes_net":{"water":4.26,"inrange":90.36,"sd":10.37},"oracle":{"water":4.37,"inrange":99.79,"sd":1.22}},
+  "missing readings":{"timer":{"water":7.0,"inrange":42.29,"sd":17.31},"threshold":{"water":1.93,"inrange":27.07,"sd":7.58},"simple_check":{"water":3.46,"inrange":68.22,"sd":10.27},"bayes_net":{"water":4.33,"inrange":96.14,"sd":4.89},"oracle":{"water":4.37,"inrange":99.79,"sd":1.22}},
+  "stuck + budget cut":{"timer":{"water":4.0,"inrange":74.21,"sd":15.28},"threshold":{"water":2.52,"inrange":35.07,"sd":12.08},"simple_check":{"water":3.64,"inrange":69.0,"sd":11.03},"bayes_net":{"water":3.87,"inrange":86.14,"sd":11.15},"oracle":{"water":3.79,"inrange":89.79,"sd":10.31}}
+};
 const POLICIES=[["bayes_net","Agent"],["simple_check","Agent, simple check"],["threshold","Threshold rule"],["timer","Timer 0.5 L/day"],["oracle","Oracle"]];
 const NOTES={
- "normal":"The agent keeps the soil in range on 99% of zone-days with 26% less water than the timer. The timer overwaters; the threshold rule lets zones sit just below 40%.",
- "30% budget cut":"With 30% less water, the agent still keeps zones in range on 96% of zone-days.",
- "impossible budget":"The budget is too small for any crop, so no method can keep the soil in range. The planner reports the blocking rule instead.",
- "mid-week budget cut":"After the budget drops mid-week, the agent stays close to the oracle's best possible result.",
- "stuck sensor":"The Bayesian network notices the repeated value and keeps zones in range on 99.6% of zone-days.",
- "noisy sensor":"Only the Bayesian network copes with noise: 98% in range, vs 77% with the simple check.",
- "missing readings":"When a sensor stops reporting, the network's estimate keeps zones in range on 99.6% of zone-days.",
- "stuck + budget cut":"Two problems at once: the agent stays within 3 points of the oracle."
+ "normal":"The agent uses 37.4% less water than the timer (4.38 vs 7.00 L) and keeps planted zones in range on 97.8 ± 3.5% of zone-days.",
+ "30% budget cut":"With a 30% lower weekly budget, the agent keeps planted zones in range on 96.9 ± 6.3% of zone-days.",
+ "mid-week budget cut":"When the budget drops mid-week, the agent sees it the same morning and achieves 86.6 ± 11.1% (oracle: 89.8 ± 10.3%). The water limit itself sits just below the 90% target.",
+ "impossible budget":"With only 1.0 L/week, the CSP leaves both zones fallow and the agent uses 0.0 L (correct answer). Planted-zone accuracy is N/A because no zones are planted.",
+ "stuck sensor":"The Bayesian network detects the stuck sensor and reaches 94.4 ± 5.4% in range vs 72.6 ± 10.5% with the simple check (+21.9 points).",
+ "noisy sensor":"Only the Bayesian network detects noisy readings: 90.4 ± 10.4% in range vs 71.7 ± 13.1% with the simple check (+18.6 points).",
+ "missing readings":"When readings vanish, the Bayesian network predicts soil moisture from water delivered: 96.1 ± 4.9% vs 68.2 ± 10.3% (+27.9 points).",
+ "stuck + budget cut":"Two adversarial conditions at once: 86.1 ± 11.2% vs 69.0 ± 11.0% simple check (oracle: 89.8 ± 10.3%)."
 };
 const tabs=document.getElementById("tabs");
 function bars(el,s,key,max,fmt){
   el.innerHTML=POLICIES.map(([k,label])=>{
     const v=DATA[s][k][key];
-    return `<div class="row${k==="bayes_net"?" agent":""}"><span class="name">${label}</span><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="val">${fmt(v)}</span></div>`;
+    const pct=v===null?0:Math.max(0,Math.min(100,v/max*100));
+    return `<div class="row${k==="bayes_net"?" agent":""}"><span class="name">${label}</span><div class="track"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><span class="val">${fmt(v,DATA[s][k].sd)}</span></div>`;
   }).join("");
 }
 function show(s){
   [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));
-  bars(document.getElementById("c-range"),s,"inrange",100,v=>v.toFixed(0)+"%");
-  bars(document.getElementById("c-water"),s,"water",7,v=>v.toFixed(1));
+  bars(document.getElementById("c-range"),s,"inrange",100,(v)=>v===null?"N/A":v.toFixed(1)+"%");
+  bars(document.getElementById("c-water"),s,"water",7,(v)=>v.toFixed(2)+" L");
   document.getElementById("note").textContent=NOTES[s];
 }
 Object.keys(DATA).forEach(s=>{

@@ -23,6 +23,14 @@ BASE_LOSS = 6.0            # % lost per normal day
 HOT_LOSS = 9.0             # % lost per hot day
 FAULT_TYPES = ("stuck", "out_of_range", "missing", "noisy")
 SYMPTOM_CAUSES = ("water_stress", "disease", "nutrient_lack")
+SYMPTOM_NAMES = ("wilting", "yellowing", "leaf_spots")
+# Independent emission distribution (intentionally different from bayes_net.LOOKS
+# so symptom evaluation is not circular).
+SIM_SYMPTOM_WEIGHTS = {
+    "water_stress": (0.65, 0.20, 0.15),
+    "disease": (0.20, 0.30, 0.50),
+    "nutrient_lack": (0.15, 0.65, 0.20),
+}
 
 
 @dataclass
@@ -59,7 +67,28 @@ class FarmSim:
         self.day = 1
         self.stuck_value: dict[int, float] = {}
         self.symptom_cause = self.rng.choice(SYMPTOM_CAUSES)
+        self.symptom_shown: Optional[str] = None
+        self._budget_cut_applied = False
+        self._cached_day: Optional[int] = None
+        self._cached_reported: Optional[dict[int, Optional[float]]] = None
         self.log: list[DayLog] = []
+
+    def _apply_budget_cut(self) -> None:
+        if (self.sc.budget_cut and not self._budget_cut_applied
+                and self.day == self.sc.budget_cut["day"]):
+            used = self.sc.weekly_budget_l - self.budget_left
+            self.budget_left = max(0.0, self.sc.budget_cut["new_budget"] - used)
+            self._budget_cut_applied = True
+
+    def _generate_day4_symptom(self) -> str:
+        """Choose cause based on actual moisture and emit a symptom from SIM_SYMPTOM_WEIGHTS."""
+        stressed = any(not (TARGET_LOW <= self.moisture[z] <= TARGET_HIGH) for z in ZONES)
+        cause_weights = (0.60, 0.20, 0.20) if stressed else (0.15, 0.425, 0.425)
+        self.symptom_cause = self.rng.choices(SYMPTOM_CAUSES, weights=cause_weights)[0]
+        self.symptom_shown = self.rng.choices(
+            SYMPTOM_NAMES, weights=SIM_SYMPTOM_WEIGHTS[self.symptom_cause]
+        )[0]
+        return self.symptom_shown
 
     # ---- sensing ----
     def _sensor(self, z: int) -> Optional[float]:
@@ -78,15 +107,23 @@ class FarmSim:
         return round(true + self.rng.gauss(0, 12.0), 1)            # noisy
 
     def read(self) -> Reading:
-        symptom = "wilting" if self.day == 4 else None
-        return Reading(day=self.day, moisture={z: self._sensor(z) for z in ZONES}, tank_l=round(self.tank, 2), symptom=symptom)
+        self._apply_budget_cut()
+        if self._cached_day != self.day or self._cached_reported is None:
+            self._cached_reported = {z: self._sensor(z) for z in ZONES}
+            self._cached_day = self.day
+            if self.day == 4:
+                self.symptom_shown = self._generate_day4_symptom()
+        symptom = self.symptom_shown if self.day == 4 else None
+        return Reading(day=self.day, moisture=dict(self._cached_reported),
+                       tank_l=round(self.tank, 2), symptom=symptom)
 
     # ---- acting ----
     def step(self, action: Action) -> DayLog:
-        if self.sc.budget_cut and self.day == self.sc.budget_cut["day"]:
-            used = self.sc.weekly_budget_l - self.budget_left
-            self.budget_left = max(0.0, self.sc.budget_cut["new_budget"] - used)
-        reported = {z: self._sensor(z) for z in ZONES}
+        self._apply_budget_cut()
+        if self._cached_day == self.day and self._cached_reported is not None:
+            reported = dict(self._cached_reported)
+        else:
+            reported = {z: self._sensor(z) for z in ZONES}
         watered = {}
         for z in ZONES:
             want = max(0.0, action.water_l.get(z, 0.0))
@@ -100,22 +137,39 @@ class FarmSim:
                        round(self.tank, 2), round(self.budget_left, 2),
                        {z: TARGET_LOW <= m <= TARGET_HIGH for z, m in self.moisture.items()})
         self.log.append(entry)
+        self._cached_day = None
+        self._cached_reported = None
         self.day += 1
         return entry
 
 
-def run(sc: Scenario, policy: Callable[[Reading, dict], Action]) -> dict:
+def run(sc: Scenario, policy: Callable[[Reading, dict], Action],
+        crop_plan=None) -> dict:
     """Run one scenario with a policy and return summary metrics."""
     sim = FarmSim(sc)
-    info = {"budget_left": sim.budget_left, "days_left": sc.days}
     for _ in range(sc.days):
-        info["budget_left"], info["days_left"] = sim.budget_left, sc.days - sim.day + 1
-        sim.step(policy(sim.read(), info))
-    zone_days = len(sim.log) * len(ZONES)
+        reading = sim.read()
+        info = {"budget_left": sim.budget_left, "days_left": sc.days - sim.day + 1}
+        sim.step(policy(reading, info))
+    plan = crop_plan if crop_plan is not None else getattr(policy, "plan", None)
+    active = [z for z in ZONES
+              if plan is None or str(plan.crop.get(z, "")).lower() not in ("fallow", "none", "")]
+    zone_days_all = len(sim.log) * len(ZONES)
+    in_range_all_pct = round(100 * sum(sum(d.in_range.values()) for d in sim.log) / zone_days_all, 1)
+    if active:
+        zone_days_planted = len(sim.log) * len(active)
+        in_range_pct = round(
+            100 * sum(sum(d.in_range[z] for z in active) for d in sim.log) / zone_days_planted, 1
+        )
+    else:
+        in_range_pct = None
     return {
         "scenario": sc.name,
         "water_used_l": round(sum(sum(d.watered.values()) for d in sim.log), 2),
-        "in_range_pct": round(100 * sum(sum(d.in_range.values()) for d in sim.log) / zone_days, 1),
+        "in_range_pct": in_range_pct,
+        "in_range_all_pct": in_range_all_pct,
+        "planted_zones": len(active),
         "log": sim.log,
         "symptom_cause": sim.symptom_cause,
+        "symptom_shown": sim.symptom_shown,
     }

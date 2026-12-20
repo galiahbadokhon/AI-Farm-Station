@@ -1,5 +1,5 @@
 """Simple baselines the agent is compared against (Report 1 and 3).
-Owner: Ghalia.
+Owner: Galiah.
 """
 from .models import ZONES, TARGET_LOW, Action
 

@@ -1,7 +1,7 @@
 scenario,stuck_value,weeks,bayes_net_in_range,simple_check_in_range
-stuck sensor,below 45,12,100.0,96.4
-stuck sensor,45 or more,88,99.6,97.2
-stuck sensor,all,100,99.6,97.1
-stuck + budget cut,below 45,12,87.5,88.7
-stuck + budget cut,45 or more,88,90.7,87.0
-stuck + budget cut,all,100,90.4,87.2
+stuck sensor,below 45,28,92.9,81.6
+stuck sensor,45 or more,72,95.0,69.0
+stuck sensor,all,100,94.4,72.6
+stuck + budget cut,below 45,28,84.4,74.5
+stuck + budget cut,45 or more,72,86.8,66.9
+stuck + budget cut,all,100,86.1,69.0

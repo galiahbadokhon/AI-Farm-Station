@@ -19,6 +19,8 @@ for i, (season, budget, wanted) in enumerate(CASES, 1):
             zone1=p.crop[1], week1=p.planting_week[1], zone2=p.crop[2], week2=p.planting_week[2],
             water_l=s['water_l'], fallow=s['score'][0], soft_penalty=s['score'][1], nodes=s['nodes'], ms=round(elapsed,4),
             hard_ok=s['water_l']<=budget+1e-9 and all(season in crops[c].seasons for c in p.crop.values()), notes='; '.join(p.relaxed_rules)))
-with Path('experiments/csp_results.csv').open('w',newline='') as f:
-    writer=csv.DictWriter(f,fieldnames=rows[0]); writer.writeheader(); writer.writerows(rows)
-print(f'Wrote {len(rows)} results')
+out = Path('experiments/outputs/csp_results.csv')
+out.parent.mkdir(parents=True, exist_ok=True)
+with out.open('w', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=rows[0]); writer.writeheader(); writer.writerows(rows)
+print(f'Wrote {len(rows)} results to {out}')

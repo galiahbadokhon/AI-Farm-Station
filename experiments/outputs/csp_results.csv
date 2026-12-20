@@ -1,0 +1,61 @@
+case,season,budget_l,wanted,method,zone1,week1,zone2,week2,water_l,fallow,soft_penalty,nodes,ms,hard_ok,notes
+1,winter,6,lettuce;spinach,csp,spinach,1,lettuce,1,3.92,0,1,306,1.4733,True,Zone 1: lower-ranked preference selected: spinach.
+1,winter,6,lettuce;spinach,plain,spinach,1,lettuce,1,3.92,0,1,306,1.1325,True,Zone 1: lower-ranked preference selected: spinach.
+1,winter,6,lettuce;spinach,greedy,spinach,1,lettuce,1,3.92,0,1,2,0.0285,True,Zone 1: lower-ranked preference selected: spinach.
+2,winter,4,radish,csp,radish,1,lettuce,1,3.92,0,1,66,0.4307,True,Zone 2: preferred crop list relaxed; selected lettuce.
+2,winter,4,radish,plain,radish,1,lettuce,1,3.92,0,1,306,0.3393,True,Zone 2: preferred crop list relaxed; selected lettuce.
+2,winter,4,radish,greedy,radish,1,lettuce,1,3.92,0,1,2,0.0255,True,Zone 2: preferred crop list relaxed; selected lettuce.
+3,winter,3,lettuce;spinach,csp,fallow,1,lettuce,1,1.96,1,0,50,0.3618,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.
+3,winter,3,lettuce;spinach,plain,fallow,1,lettuce,1,1.96,1,0,306,0.2747,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.
+3,winter,3,lettuce;spinach,greedy,spinach,1,fallow,1,1.96,1,1,18,0.0305,True,Zone 1: lower-ranked preference selected: spinach.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+4,winter,0,lettuce,csp,fallow,1,fallow,1,0.0,2,0,2,0.0796,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+4,winter,0,lettuce,plain,fallow,1,fallow,1,0.0,2,0,306,0.1713,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+4,winter,0,lettuce,greedy,fallow,1,fallow,1,0.0,2,0,34,0.0359,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+5,winter,1,spinach,csp,fallow,1,fallow,1,0.0,2,0,2,0.0779,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+5,winter,1,spinach,plain,fallow,1,fallow,1,0.0,2,0,306,0.1953,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+5,winter,1,spinach,greedy,fallow,1,fallow,1,0.0,2,0,34,0.0391,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+6,winter,3.92,pak choi,csp,pak choi,1,lettuce,1,3.92,0,1,66,0.4826,True,Zone 2: preferred crop list relaxed; selected lettuce.
+6,winter,3.92,pak choi,plain,pak choi,1,lettuce,1,3.92,0,1,306,0.3534,True,Zone 2: preferred crop list relaxed; selected lettuce.
+6,winter,3.92,pak choi,greedy,pak choi,1,lettuce,1,3.92,0,1,2,0.0268,True,Zone 2: preferred crop list relaxed; selected lettuce.
+7,spring,10,basil,csp,basil,1,basil,1,7.96,0,0,159,0.8279,True,
+7,spring,10,basil,plain,basil,1,basil,1,7.96,0,0,306,0.683,True,
+7,spring,10,basil,greedy,basil,1,basil,1,7.96,0,0,2,0.0239,True,
+8,spring,4,spinach,csp,fallow,1,lettuce,1,3.92,1,1,14,0.1372,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: preferred crop list relaxed; selected lettuce.
+8,spring,4,spinach,plain,fallow,1,lettuce,1,3.92,1,1,306,0.1897,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: preferred crop list relaxed; selected lettuce.
+8,spring,4,spinach,greedy,pak choi,1,fallow,1,3.92,1,1,18,0.03,True,Zone 1: preferred crop list relaxed; selected pak choi.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+9,spring,0,radish,csp,fallow,1,fallow,1,0.0,2,0,2,0.1418,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+9,spring,0,radish,plain,fallow,1,fallow,1,0.0,2,0,306,0.1906,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+9,spring,0,radish,greedy,fallow,1,fallow,1,0.0,2,0,34,0.0396,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+10,spring,7,lettuce,csp,fallow,1,lettuce,1,3.92,1,0,44,0.3314,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.
+10,spring,7,lettuce,plain,fallow,1,lettuce,1,3.92,1,0,306,0.2527,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.
+10,spring,7,lettuce,greedy,pak choi,1,fallow,1,3.92,1,1,18,0.03,True,Zone 1: preferred crop list relaxed; selected pak choi.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+11,summer,15,basil,csp,basil,1,basil,1,11.92,0,0,15,0.0898,True,
+11,summer,15,basil,plain,basil,1,basil,1,11.92,0,0,30,0.0576,True,
+11,summer,15,basil,greedy,basil,1,basil,1,11.92,0,0,2,0.0129,True,
+12,summer,6,basil,csp,basil,1,fallow,1,5.96,1,0,5,0.0473,True,Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+12,summer,6,basil,plain,basil,1,fallow,1,5.96,1,0,30,0.0327,True,Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+12,summer,6,basil,greedy,basil,1,fallow,1,5.96,1,0,6,0.0141,True,Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+13,summer,5,lettuce,csp,fallow,1,fallow,1,0.0,2,0,2,0.0333,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+13,summer,5,lettuce,plain,fallow,1,fallow,1,0.0,2,0,30,0.0264,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+13,summer,5,lettuce,greedy,fallow,1,fallow,1,0.0,2,0,10,0.0159,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+14,summer,0,basil,csp,fallow,1,fallow,1,0.0,2,0,2,0.0389,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+14,summer,0,basil,plain,fallow,1,fallow,1,0.0,2,0,30,0.0296,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+14,summer,0,basil,greedy,fallow,1,fallow,1,0.0,2,0,10,0.0199,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+15,autumn,12,spinach,csp,spinach,1,spinach,1,7.84,0,0,306,1.3685,True,
+15,autumn,12,spinach,plain,spinach,1,spinach,1,7.84,0,0,306,1.1203,True,
+15,autumn,12,spinach,greedy,spinach,1,spinach,1,7.84,0,0,2,0.0255,True,
+16,autumn,8,radish,csp,radish,1,lettuce,1,7.84,0,1,66,0.4088,True,Zone 2: preferred crop list relaxed; selected lettuce.
+16,autumn,8,radish,plain,radish,1,lettuce,1,7.84,0,1,306,0.3418,True,Zone 2: preferred crop list relaxed; selected lettuce.
+16,autumn,8,radish,greedy,radish,1,lettuce,1,7.84,0,1,2,0.0256,True,Zone 2: preferred crop list relaxed; selected lettuce.
+17,autumn,3,pak choi,csp,fallow,1,fallow,1,0.0,2,0,2,0.082,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+17,autumn,3,pak choi,plain,fallow,1,fallow,1,0.0,2,0,306,0.1637,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+17,autumn,3,pak choi,greedy,fallow,1,fallow,1,0.0,2,0,34,0.0341,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+18,autumn,4,basil,csp,fallow,1,lettuce,1,3.92,1,1,14,0.1374,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: preferred crop list relaxed; selected lettuce.
+18,autumn,4,basil,plain,fallow,1,lettuce,1,3.92,1,1,306,0.1901,True,Zone 1: fallow; season and shared water budget limit planting both zones.; Zone 1: preferred crop list relaxed; selected fallow.; Zone 2: preferred crop list relaxed; selected lettuce.
+18,autumn,4,basil,greedy,pak choi,1,fallow,1,3.92,1,1,18,0.0297,True,Zone 1: preferred crop list relaxed; selected pak choi.; Zone 2: fallow; season and shared water budget limit planting both zones.; Zone 2: preferred crop list relaxed; selected fallow.
+19,winter,5,,csp,pak choi,1,lettuce,1,3.92,0,0,194,0.8904,True,
+19,winter,5,,plain,pak choi,1,lettuce,1,3.92,0,0,306,0.7308,True,
+19,winter,5,,greedy,pak choi,1,lettuce,1,3.92,0,0,2,0.0215,True,
+20,spring,12,unknown crop,csp,pak choi,1,lettuce,1,7.84,0,2,257,1.2293,True,Zone 1: preferred crop list relaxed; selected pak choi.; Zone 2: preferred crop list relaxed; selected lettuce.
+20,spring,12,unknown crop,plain,pak choi,1,lettuce,1,7.84,0,2,306,0.9496,True,Zone 1: preferred crop list relaxed; selected pak choi.; Zone 2: preferred crop list relaxed; selected lettuce.
+20,spring,12,unknown crop,greedy,pak choi,1,lettuce,1,7.84,0,2,2,0.0228,True,Zone 1: preferred crop list relaxed; selected pak choi.; Zone 2: preferred crop list relaxed; selected lettuce.

@@ -14,13 +14,16 @@ D. Stuck sensors     Why the simple check keeps zones in range as often as the n
 Run it again whenever a teammate's module changes: part C depends on all modules.
 """
 import csv
+import math
 import random
+import time
 from pathlib import Path
 
 import src.agent.agent as agent_module
 from src.agent.agent import FarmAgent
 from src.agent.astar_scheduler import plan_watering
-from src.agent.bayes_net import CAUSES, LOOKS, SYMPTOMS, check_readings, rank_causes, simple_check
+from src.agent.bayes_net import CAUSES, check_readings, rank_causes, simple_check
+from src.agent.csp_planner import plan_crops
 from src.agent.logic_rules import allowed_zones
 from src.farm.baselines import threshold_policy, timer_policy
 from src.farm.models import (DOSES, TARGET_HIGH, TARGET_LOW, ZONES, Action, BeliefResult,
@@ -125,19 +128,12 @@ def scenarios(seed):
 SYMPTOM_DAY = 4
 
 
-def inject_symptom(sc):
-    """Pick a true cause and a symptom it can produce. The simulator itself always shows
-    "wilting", so the symptom is replaced here. It is drawn from the network's own LOOKS table,
-    so this is a best case. The cause does not depend on the soil moisture."""
-    rng = random.Random(f"symptom-{sc.name}-{sc.seed}")
-    cause = rng.choice(CAUSES)
-    return cause, rng.choices(SYMPTOMS[:3], weights=LOOKS[cause][:3])[0]
-
-
 def run_week(sc, policy_name):
     sim = FarmSim(sc)
-    cause, symptom = inject_symptom(sc)
-    rank, frozen = "", ""
+    farmer = FarmerInput(season="winter", wanted_crops=["lettuce", "spinach"],
+                         weekly_budget_l=sc.weekly_budget_l, last_season={1: "pak choi", 2: "radish"})
+    crop_plan = plan_crops(farmer)
+    rank, frozen, cause, symptom = "", "", "", ""
 
     def oracle(reading, history, last_watering):
         return BeliefResult(fault_prob={z: 0.0 for z in ZONES}, moisture_estimate=dict(sim.moisture),
@@ -145,14 +141,14 @@ def run_week(sc, policy_name):
 
     checker = {**CHECKERS, "oracle": oracle}.get(policy_name)
     if checker:
-        farmer = FarmerInput(season="winter", wanted_crops=["lettuce", "spinach"],
-                             weekly_budget_l=sc.weekly_budget_l, last_season={1: "pak choi", 2: "radish"})
         policy = FarmAgent(farmer)
         if policy_name == "bayes_net":                   # keep the result to check the ranking
             def checker(reading, history, last_watering):
-                nonlocal rank
+                nonlocal rank, cause, symptom
                 result = check_readings(reading, history, last_watering)
                 if sim.day == SYMPTOM_DAY:
+                    cause = sim.symptom_cause
+                    symptom = reading.symptom or ""
                     rank = [c for c, _ in result.ranked_causes].index(cause) + 1
                 return result
     else:
@@ -163,25 +159,41 @@ def run_week(sc, policy_name):
         if checker:
             agent_module.check_readings = checker        # same agent, different sensor checker
         for _ in range(sc.days):
-            reading = sim.read()
-            if sim.day == SYMPTOM_DAY:
-                reading.symptom = symptom
+            reading = sim.read()                         # applies day's budget_cut and symptom
             if sc.fault and sc.fault["type"] == "stuck" and sim.day == sc.fault["from_day"]:
                 frozen = reading.moisture[sc.fault["zone"]]
-            info = {"budget_left": sim.budget_left, "days_left": sc.days - sim.day + 1}
-            # What the same scheduler would do today if it knew the true moisture:
-            best = plan_watering(dict(sim.moisture), allowed_zones(dict(sim.moisture), reading.tank_l),
-                                 info["budget_left"], reading.tank_l, info["days_left"])
+            info = {"budget_left": sim.budget_left, "days_left": sc.days - sim.day + 1,
+                    "next_week_budget_l": sc.weekly_budget_l}
+            # What the exact same logic + A* scheduler does if it knows the true moisture:
+            oracle_belief = BeliefResult(fault_prob={z: 0.0 for z in ZONES},
+                                         moisture_estimate=dict(sim.moisture),
+                                         unsure={z: False for z in ZONES})
+            oracle_allowed = allowed_zones(dict(sim.moisture), reading.tank_l,
+                                           budget_left=info["budget_left"],
+                                           crop_plan=crop_plan, belief=oracle_belief)
+            best = plan_watering(dict(sim.moisture), oracle_allowed,
+                                 info["budget_left"], reading.tank_l, info["days_left"],
+                                 crop_plan=crop_plan, belief=oracle_belief,
+                                 next_week_budget_l=sc.weekly_budget_l)
             action = policy(reading, info)
             wrong += sum(action.water_l[z] != best[z] for z in ZONES)
             sim.step(action)
     finally:
         agent_module.check_readings = original
-    zone_days = sc.days * len(ZONES)
+    active = [z for z in ZONES if str(crop_plan.crop.get(z, "")).lower() not in ("fallow", "none", "")]
+    zone_days_all = sc.days * len(ZONES)
+    in_range_all_pct = 100 * sum(sum(d.in_range.values()) for d in sim.log) / zone_days_all
+    if active:
+        in_range_pct = 100 * sum(sum(d.in_range[z] for z in active) for d in sim.log) / (sc.days * len(active))
+    else:
+        in_range_pct = ""
     return {"water_l": sum(sum(d.watered.values()) for d in sim.log),
-            "in_range_pct": 100 * sum(sum(d.in_range.values()) for d in sim.log) / zone_days,
-            "wrong_action_pct": 100 * wrong / zone_days,
-            "stuck_value": frozen, "true_cause": cause, "symptom": symptom, "rank_of_truth": rank}
+            "in_range_pct": in_range_pct,
+            "in_range_all_pct": in_range_all_pct,
+            "planted_zones": len(active),
+            "wrong_action_pct": 100 * wrong / zone_days_all,
+            "stuck_value": frozen, "true_cause": cause or sim.symptom_cause,
+            "symptom": symptom or (sim.symptom_shown or ""), "rank_of_truth": rank}
 
 
 POLICIES = ("timer", "threshold", "simple_check", "bayes_net", "oracle")
@@ -198,14 +210,31 @@ def run_agent(seeds):
     return rows
 
 
+def _mean_sd(values):
+    nums = [v for v in values if isinstance(v, (int, float))]
+    if not nums:
+        return "", ""
+    mean = sum(nums) / len(nums)
+    var = sum((x - mean) ** 2 for x in nums) / len(nums)
+    return round(mean, 2), round(math.sqrt(var), 2)
+
+
 def average(rows, seeds):
     rows, out = [r for r in rows if r["seed"] < seeds], []
     for name in dict.fromkeys(r["scenario"] for r in rows):
         for policy in POLICIES:
             group = [r for r in rows if r["scenario"] == name and r["policy"] == policy]
-            out.append({"scenario": name, "policy": policy, "seeds": len(group),
-                        **{k: round(sum(r[k] for r in group) / len(group), 2)
-                           for k in ("water_l", "in_range_pct", "wrong_action_pct")}})
+            w_m, w_sd = _mean_sd([r["water_l"] for r in group])
+            ir_m, ir_sd = _mean_sd([r["in_range_pct"] for r in group])
+            ia_m, ia_sd = _mean_sd([r["in_range_all_pct"] for r in group])
+            wa_m, wa_sd = _mean_sd([r["wrong_action_pct"] for r in group])
+            out.append({
+                "scenario": name, "policy": policy, "seeds": len(group),
+                "water_l": w_m, "water_sd": w_sd,
+                "in_range_pct": ir_m, "in_range_sd": ir_sd,
+                "in_range_all_pct": ia_m, "in_range_all_sd": ia_sd,
+                "wrong_action_pct": wa_m, "wrong_action_sd": wa_sd,
+            })
     return out
 
 
@@ -213,7 +242,7 @@ def weekly_symptoms(rows):
     """Top-1 and top-2 accuracy of the symptom ranking in the weekly runs."""
     out = []
     for seeds in (10, 100):
-        ranks = [r["rank_of_truth"] for r in rows if r["policy"] == "bayes_net" and r["seed"] < seeds]
+        ranks = [r["rank_of_truth"] for r in rows if r["policy"] == "bayes_net" and r["seed"] < seeds and r["rank_of_truth"] != ""]
         out.append({"seeds": seeds, "runs": len(ranks),
                     "top1_pct": round(100 * sum(k == 1 for k in ranks) / len(ranks), 1),
                     "top2_pct": round(100 * sum(k <= 2 for k in ranks) / len(ranks), 1)})
@@ -222,8 +251,7 @@ def weekly_symptoms(rows):
 
 # ---------------------------------------------------------------- D. stuck sensors
 def stuck_analysis(rows):
-    """The placeholder scheduler waters when moisture < 45. The simple check keeps the old stuck
-    value, so below 45 it waters every day, and above 45 it never waters."""
+    """Compare Bayesian network and simple check split by the frozen sensor value."""
     table = {(r["scenario"], r["seed"], r["policy"]): r for r in rows}
     out = []
     for name in ("stuck sensor", "stuck + budget cut"):
@@ -255,6 +283,7 @@ def show(title, rows):
 
 
 if __name__ == "__main__":
+    t0 = time.perf_counter()
     faults, symptoms, runs = run_fault_detection(), run_symptoms(), run_agent(100)
     summary = average(runs, 10) + average(runs, 100)
     save("fault_detection.csv", faults)
@@ -268,6 +297,7 @@ if __name__ == "__main__":
     top = [sum(r["rank_of_truth"] <= k for r in symptoms) for k in (1, 2)]
     print(f"True cause first: {top[0]}/{len(symptoms)}, in the top two: {top[1]}/{len(symptoms)}"
           f" (guessing gives 1/3 and 2/3)")
-    show("C. Whole agent, mean of 10 seeds and of 100 seeds", summary)
+    show("C. Whole agent, mean ± SD of 10 seeds and of 100 seeds", summary)
     show("C. Symptom ranking in the weekly runs", weekly_symptoms(runs))
-    show("D. Stuck sensors, zone-days in range (%), 100 seeds", stuck_analysis(runs))
+    show("D. Stuck sensors, planted zone-days in range (%), 100 seeds", stuck_analysis(runs))
+    print(f"\nTotal runtime: {time.perf_counter() - t0:.1f}s")
