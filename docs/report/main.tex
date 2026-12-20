@@ -1,0 +1,488 @@
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tabularx}
+
+\title{AI Farm Station: Constraint-Based Crop Planning and Fault-Aware Irrigation under a Limited Water Budget}
+
+\author{Galiah Badokhon (S24109427) \quad Bayan Abduldaym (S24109196) \\
+\textbf{Remas Rawas (S24109161) \quad Ghala Bin Salim (S24109159)} \\
+Group 6, Section 1 \quad Supervisor: Dr Naila Marir, Effat College of Engineering \\
+GitHub: \texttt{github.com/galiahbadokhon/AI-Farm-Station} \quad Video: \url{https://youtu.be/u8Y7cSXyupo}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Water is one of Saudi Arabia's scarcest resources, and small farmers often irrigate with a
+timer or a moisture threshold that waters wet soil or trusts a broken sensor. We present AI
+Farm Station, an agent that manages a two-zone smart planter under a weekly water budget when
+farming rules conflict and sensor readings may be faulty. A weighted constraint satisfaction
+problem (CSP) chooses a crop and planting week for each zone, relaxing soft rules or leaving a
+zone fallow when water is short. A 50-bin dynamic Bayesian network detects faulty soil-moisture
+readings and replaces them with an estimate. Horn-clause rules permit only safe doses within the
+tank and budget, and A* search plans the next seven days with the least water. In simulation
+over 8 scenarios and 100 seeds, the agent used 37.4\% less water than a 0.5~L daily timer in a
+normal week ($4.38 \pm 0.31$~L vs.\ 7.00~L) and kept planted zones at 40--60\% moisture on
+$97.8 \pm 3.5\%$ of zone-days ($42.3\%$ for the timer). With stuck, missing and noisy sensors it
+reached 94.4\%, 96.1\% and 90.4\%, against 72.6\%, 68.2\% and 71.7\% for the same agent with a
+simple range and stuck-value check. All 20 CSP cases met every hard constraint in under 1.5~ms,
+A* expanded 25.8\% fewer nodes than uniform-cost search with equal plan costs, and the true
+cause of a symptom was ranked in the top two in 85.8\% of 800 simulated weeks. All results come
+from simulation.
+\end{abstract}
+
+% ===================================================================== 1
+\section{Introduction and Motivation}
+
+Water is a very scarce resource in Saudi Arabia, and in 2020, 67\% of the used water in Saudi
+Arabia was for agriculture \citep{odnoletkova2023}. Home and small farmers trying to grow
+their own food using as little water as possible might irrigate their crops using a timer or
+based on a threshold on the soil moisture level. Using a timer might result in irrigating when
+the soil is already wet, and using a threshold only takes into consideration the current soil
+moisture level observation without planning for efficient usage of a possibly limited amount
+of water, while assuming that the observation is not faulty. It has been shown that in
+irrigated agriculture, the strategy used to make decisions can have a bigger impact on water
+usage and gained profit than just improving the accuracy of the sensors \citep{kelly2021}.
+
+Decisions about what to grow and when to irrigate can be challenging to make optimally due to
+at least three reasons: (1)~available domain knowledge (e.g., rules about the available water
+budget, the crops the farmer wants to grow, seasons to grow crops in and crop rotation) might
+be conflicting, meaning that not all of it can be satisfied; (2)~observations such as soil
+moisture readings might be faulty, leading to either wasting water or letting crops dry out
+and suffer; and (3)~incomplete knowledge, e.g., multiple causes can lead to the same symptom
+such as wilting.
+
+\paragraph{Research question.} \emph{How can constraint satisfaction problems, Bayesian
+networks, logic-based reasoning and A* search be used by a comparatively small agent for crop
+planning and irrigation scheduling in the presence of conflicting requirements and potentially
+faulty sensor data under a limited amount of available water, and how much water can be saved
+in comparison to irrigating with a timer?}
+
+\paragraph{Objectives.} Our proposed agent targets three objectives:
+\begin{enumerate}
+\item Generate crop plans for two zones that do not break any ``hard'' constraints for 20
+different scenarios (of which at least 5 are over-constrained) in less than a second each,
+and indicate which ``soft'' constraints have been relaxed if applicable.
+\item Detect at least 90\% of deliberately introduced sensor problems (stuck at a value,
+delivering values out of range, missing values) with at most 10\% false positives and, when a
+symptom is reported, list the actual cause among the two most likely causes in at least 80\%
+of cases.
+\item Need at least 20\% less water compared to irrigating with 0.5~L per zone and day in
+the morning, while making sure that the soil moisture in zones with crops is between 40\% and
+60\%\footnote{The 40--60\% moisture range is a simulation target, not a general crop rule.}
+on at least 90\% of days.
+\end{enumerate}
+
+\paragraph{Novelty.} Although our agent uses well-known techniques from AI, our system is new
+in the way we combine them: (i)~the weekly water constraint limiting total water use is taken
+into account during all planning steps (CSP $\rightarrow$ logic-based reasoning $\rightarrow$
+A* search); (ii)~our dynamic Bayesian network with 50 moisture states detects sensors stuck at
+a value even when it does not change the coarse-grained moisture level; (iii)~not planting
+anything (\emph{fallow}) is an explicitly modeled and explained possibility in crop planning
+that results in 0~L irrigation when not enough water is available to care for both zones; and
+(iv)~we explain our decisions using backward chaining that accounts for the currently available
+water, the crop plan and potentially faulty sensors.
+
+% ===================================================================== 2
+\section{Related Work}
+\label{sec:related}
+
+Prior studies typically solve one piece of smart farming at a time. Table~\ref{tab:related}
+summarizes the nine core papers we reviewed, organized by task, method, and what remains
+missing relative to an integrated, resource-constrained agent.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+Study & Task & Method & What is missing vs.\ AI Farm Station \\
+\midrule
+\citet{akplogan2013} & Crop allocation & Weighted CSP & Plans crops only; no daily sensor fault handling or irrigation search. \\
+\citet{begam2023} & Regional crop planning & Multi-objective PSO & Optimizes income/water trade-off; no explainable rule relaxation or daily control. \\
+\citet{sahoo2022} & Irrigation scheduling & MPC + farmer rules & Assumes reliable moisture sensors; not linked to seasonal crop choice. \\
+\citet{zhao2023} & Irrigation scheduling & Deep reinforcement learning & Less interpretable than A*; does not plan crops or handle faulty sensors. \\
+\citet{malik2021} & Sensor fault detection & Multivariate correlation & Flags faulty sensors only; does not supply state estimates to a planner. \\
+\citet{jihani2023} & Sensor fault detection & AR model + Kalman filter & Continuous-signal fault detection only; no symptom ranking or crop plan. \\
+\citet{andriyas2015} & Irrigation behavior & Bayesian belief network & Models farmer habits rather than sensor reliability and fault recovery. \\
+\citet{kelly2021} & Uncertainty analysis & Simulation comparison & Shows strategy matters more than sensor noise, without building a combined agent. \\
+\citet{singh2020} & Plant disease & CNN / PlantDoc dataset & Requires labeled leaf images; does not integrate soil moisture or water budget. \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of reviewed related work across crop planning, irrigation scheduling, sensor reliability, and plant health.}
+\label{tab:related}
+\end{table*}
+
+\paragraph{Crop planning.} In \citet{akplogan2013}, crops are planned using a weighted
+constraint satisfaction problem taking into account ``hard'' and ``soft'' constraints, whereas
+in \citet{begam2023} particle swarm optimization is used to find compromises between water
+usage and agricultural income. In contrast to both papers, we explicitly plan for ``fallow''
+when not enough resources are available to care for both zones, prioritize finding feasible
+solutions that uphold all ``hard'' constraints, and report any relaxed ``soft'' constraints.
+
+\paragraph{Irrigation scheduling.} Irrigation planning regarding when and how much to irrigate
+is done using model predictive control incorporating farmer knowledge in \citet{sahoo2022}
+and using deep reinforcement learning in simulation in \citet{zhao2023}. We opt for A*
+search because, in our two-zone setup, both the problem size and action space are relatively
+small and discrete, allowing a straightforward admissible heuristic that yields an optimal and
+easily explainable weekly plan.
+
+\paragraph{Sensor reliability and uncertainty.} \citet{malik2021} used correlations between
+sensor readings to detect faults, while \citet{jihani2023} paired an autoregressive model with
+a Kalman filter. \citet{andriyas2015} used a Bayesian belief network to analyze farmer
+irrigation decisions. Crucially, \citet{kelly2021} found that the irrigation decision strategy
+affects water use and profit more than soil-moisture uncertainty alone. Detecting a fault is
+therefore only half the problem; passing a calibrated estimate safely into logic rules and
+planning is equally important.
+
+\paragraph{Plant health.} \citet{singh2020} introduced PlantDoc for visual disease
+classification. Because our station focuses on low-cost sensors without requiring a labeled
+leaf-image model, we use a lightweight Bayesian network to rank likely causes from reported
+symptoms and estimated soil moisture, explicitly presenting a ranking rather than a diagnosis.
+
+% ===================================================================== 3
+\section{Agent Architecture and Environment Design}
+\label{sec:architecture}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{architecture.png}
+\caption{Architecture of AI Farm Station. Steps 1--9 run from farmer input to offline
+evaluation across 8 scenarios $\times$ 100 seeds. The crop plan is computed once per season;
+steps 3--8 repeat every morning.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Agent Design and PEAS Specification}
+
+AI Farm Station is a deliberative, goal-based agent \citep{russell2020}. Table~\ref{tab:peas}
+lists its PEAS specification, and Figure~\ref{fig:architecture} shows the nine-step loop.
+Once per season, the farmer provides the season, preferred crops, last season's crops and the
+weekly water budget (step~1); the CSP chooses a crop and planting week per zone (step~2).
+Every morning, the agent reads the tank level, both soil-moisture sensors and any reported
+symptom (step~3). The Bayesian network checks each sensor and supplies a trusted moisture
+estimate and uncertainty flag (step~4). Horn-clause rules take that estimate, the tank level,
+the remaining budget, the crop plan and the uncertainty flag to permit safe doses (step~5).
+A* then plans the next seven days using next week's budget allocation, executing only today's
+dose (step~6) via the pump and valves (step~7). Watering changes the soil for the next
+morning (step~8), and all metrics are evaluated offline in simulation (step~9).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\columnwidth}{l X}
+\toprule
+PEAS Element & Specification \\
+\midrule
+Performance & Weekly water used (L), planted zone-days in 40--60\%, hard-rule violations, fault recall/false alarms, symptom top-2 rank, search nodes. \\
+Environment & Two planting zones, shared water tank, weekly budget, 7-day rolling horizon, normal/hot days, injected faults, mid-week cuts, day-4 symptoms. \\
+Actuators & Pump and two zone valves delivering 0, 0.25 or 0.5~L per zone each morning; alerts and backward-chaining explanations. \\
+Sensors & Two soil-moisture probes (may stick, drop, go out of range or turn noisy), tank-level gauge, optional farmer symptom report. \\
+\bottomrule
+\end{tabularx}
+\caption{PEAS description of the AI Farm Station agent.}
+\label{tab:peas}
+\end{table}
+
+\paragraph{Worked morning trace (day 4, stuck sensor + mid-week budget cut).}
+This trace is the real run of seed~0, both zones growing lettuce. Zone~2's sensor froze at
+48.1\% on day~2, while its true moisture kept falling to 43.1\% by day~4. On the morning of
+day~4 the weekly budget is cut from 7.0~L to 4.0~L; 0.75~L had been used, so the agent sees
+\texttt{budget\_left} $=3.25$~L before it decides. The tank holds 9.25~L, and zone~1's sensor
+reads 38.1\% (true 39.5\%).
+(1)~\emph{Bayesian network:} after a third identical reading it gives zone~2
+$P(\textit{fault}) = 0.99$ and replaces 48.1\% with its estimate of 44.3\%, and raises the alert
+``Zone 2: sensor may be faulty (P=0.99); using estimate.''
+(2)~\emph{Logic rules:} \texttt{TankOK}, \texttt{BudgetOK}, \texttt{Planted(z)},
+\texttt{NotWet(z)} and \texttt{MoistureKnown(z)} hold for both zones, so forward chaining allows
+both.
+(3)~\emph{A* scheduler:} with the crop plan, the belief, 3.25~L left and next week's 7.0~L, it
+gives 0.5~L to zone~1 and 0.25~L to zone~2.
+(4)~\emph{Explanation:} backward chaining reports for each zone: ``allowed: crop present,
+moisture known and at most 60\%, resources available.'' A threshold rule would have trusted
+the frozen 48.1\% and given zone~2 nothing.
+
+\subsection{Environment}
+
+Following \citet{russell2020}, the environment is \emph{partially observable}, with faulty
+sensors and hidden differences between normal and hot weather. It is \emph{stochastic},
+because of noise, faults, hot days and symptom causes. It is \emph{sequential}, because
+today's water dose changes tomorrow's moisture and budget. It is \emph{dynamic}, due to
+mid-week budget cuts. Actions are \emph{discrete}: 0, 0.25 or 0.5~L per zone.
+
+\paragraph{Soil and water model.} Each zone's moisture follows
+\[
+m_{t+1} = m_t - \textit{loss}_t + 20 \cdot \textit{litres}_t ,
+\]
+where 1~L raises moisture by 20 percentage points. The loss at time $t$ is 6 points on a
+normal day and 9 points on a hot day. The amount of water that can be delivered is limited by
+both the tank and the remaining weekly budget, and these limits are tracked separately.
+
+\paragraph{Crop water needs.} The weekly water need of a crop, measured in litres, is
+calculated as $K_c \times ET_o \times A \times 7$. It uses FAO-56 values \citep{allen1998}:
+lettuce and spinach are 1.00, radish is 0.90, and cabbage/pak choi are 1.05 at mid-season,
+while the initial value is 0.70. Basil uses lysimeter values \citep{ghamarnia2015}. $ET_o$ is
+5~mm/day in winter and 15~mm/day in summer in Saudi Arabia \citep{elnesr2010}, and it is
+interpolated to 10~mm/day in spring and autumn. The area of each zone is $A = 0.08\text{ m}^2$.
+For winter crops, this calculation gives 5.6--8.4 points/day, which falls between the
+simulator's 6-point and 9-point losses.
+
+\paragraph{Difficult cases and non-circular symptoms.} Faults begin on day~2 or 3. A
+\emph{stuck} fault repeats the sensor value. An \emph{out-of-range} fault reports $-5$ or
+130\%. A \emph{missing} fault reports \texttt{None}. A \emph{noisy} fault follows a Gaussian
+distribution with a standard deviation of 12 points. Budget cuts happen on the morning before
+any sensing occurs. On day~4, the simulator records a symptom cause biased by actual soil
+stress: the probability of water stress is 0.60 when either zone's moisture is outside
+40--60\%, and 0.15 otherwise. The simulator then emits a symptom (\emph{wilting},
+\emph{yellowing} or \emph{leaf\_spots}) from a distribution separate from the Bayesian
+network's own conditional probability table, so that the evaluation is not circular.
+
+% ===================================================================== 4
+\section{Methodology}
+\label{sec:method}
+
+\subsection{CSP Crop Planner}
+
+Each zone is a variable that takes a $(\text{crop}, \text{week})$ pair for weeks 1--4. The
+crops available are lettuce, pak choi, spinach, radish, basil and \emph{fallow}. Season
+suitability and the total weekly water budget are hard constraints. Crop rotation is a soft
+constraint that gives a penalty of 2 when the same family repeats, and ranked preferences are
+also soft constraints. The solver first tries to reduce the number of fallow zones, then the
+soft penalty, and finally the amount of water used. It uses the AC-3 algorithm, then
+backtracking with Minimum Remaining Values (MRV), Least Constraining Value (LCV) and forward
+checking \citep{russell2020}. When the weekly budget is reduced for a season, a min-conflicts
+repair changes one zone at a time before falling back to complete search. This repair is not
+triggered by the remaining water inside a week, because the A* scheduler handles that directly.
+
+\subsection{Bayesian Network for Sensor Faults}
+
+Each zone updates a dynamic Bayesian network every morning using 50 two-point moisture bins,
+which are summed into 5 levels for decisions. \textit{TrueMoisture} transitions using the soil
+model, with probability of a normal day 0.7 and probability of a hot day 0.3.
+\textit{SensorFault} has five states: ok, stuck, out of range, missing and noisy; failure and
+recovery probabilities are 0.05 and 0.05. \textit{Reading} depends on \textit{TrueMoisture},
+fault state and previous reading. \textit{SameAsBefore} flags repeats within 0.05 points.
+Exact inference uses variable elimination \citep{russell2020}. When $P(\text{fault}) > 0.5$
+or the reading is invalid, the expected moisture replaces the reading. If no level reaches a
+probability of 0.6, the zone is marked \emph{unsure}. A second network connects moisture to
+\textit{WaterStress}; \textit{WaterStress}, \textit{Disease} and \textit{NutrientLack} then
+connect to the reported symptom.
+
+\subsection{Logic Safety Rules}
+
+Propositional Horn clauses derive permitted doses from the trusted estimate, tank, remaining
+budget, crop plan and uncertainty flag:
+\begin{align*}
+&\textit{TankOK} \land \textit{BudgetOK} \land \textit{Planted}(z)\\
+&\land \textit{NotWet}(z) \land \textit{MoistureKnown}(z)\\
+&\Rightarrow \textit{Allowed}(z).
+\end{align*}
+If \textit{HalfOK} (at least 0.5~L) holds and the estimate is confident, 0.5~L doses are
+allowed. If the estimate is unsure, a zone is limited to the safe dose of 0.25~L, staying
+within tank and budget limits. Fallow zones fail
+\textit{Planted(z)} and receive 0~L. Forward chaining finds the allowed dose sets, and
+backward chaining shows any missing preconditions.
+
+\subsection{A* Watering Scheduler}
+
+States keep track of the step, the moisture of both zones measured in 0.1-point units, the
+remaining budget and the tank measured in quarter-litre units. On every call the
+agent supplies \texttt{crop\_plan}, \texttt{belief} and \texttt{next\_week\_budget\_l}. The path cost $g$ is the amount of water used plus 1~L for each planted zone-day
+outside the 40--60\% moisture range. The heuristic $h$ counts the water needed to raise each
+dry planted zone to 40\%: it uses 0.25~L for every 5-point increase, rounded up, and ignores
+future loss so it stays admissible \citep{russell2020}. If no strict day-7 goal plan can be
+found, the search relaxes the terminal condition and raises an alert.
+
+\subsection{Baselines and Test Cases}
+\label{sec:baselines}
+
+The whole agent is compared with a timer that applies 0.5~L per zone per day, a threshold
+rule that applies 0.5~L when the reading is below 40\%, an agent using a simple range or
+stuck-value check, and an oracle that knows the true moisture and uses the exact same logic
+rules and A* scheduler. Module baselines are plain backtracking and greedy selection (CSP),
+and UCS with $h = 0$ (A*). All weekly metrics show the \emph{mean $\pm$ SD} over 100 seeds,
+for planted zones only.
+
+% ===================================================================== 5
+\section{Experimental Results and Discussion}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r r r r r r}
+\toprule
+Scenario (100 seeds) & Timer (L / \%) & Threshold (L / \%) & Simple (L / \%) & Agent + BN (L) & Agent + BN (\%) & Oracle (\%) \\
+\midrule
+Normal week         & 7.00 / 42.3 & 3.69 / 38.0 & 4.38 / $97.7 \pm 3.5$ & $4.38 \pm 0.31$ & $\mathbf{97.8 \pm 3.5}$ & $99.8 \pm 1.2$ \\
+30\% budget cut     & 4.90 / 67.7 & 3.69 / 38.0 & 4.47 / $96.8 \pm 6.3$ & $4.47 \pm 0.31$ & $\mathbf{96.9 \pm 6.3}$ & $99.7 \pm 1.4$ \\
+Mid-week budget cut & 4.00 / 74.2 & 3.67 / 37.7 & 3.76 / $86.3 \pm 11.3$ & $3.78 \pm 0.32$ & $\mathbf{86.6 \pm 11.1}$ & $89.8 \pm 10.3$ \\
+Impossible (1.0 L)  & 1.00 / N/A  & 1.00 / N/A  & 0.00 / N/A             & $0.00 \pm 0.00$ & N/A (fallow)            & N/A (fallow) \\
+Stuck sensor        & 7.00 / 42.3 & 2.68 / 35.8 & 3.91 / $72.6 \pm 10.5$ & $4.27 \pm 0.30$ & $\mathbf{94.4 \pm 5.4}$ & $99.8 \pm 1.2$ \\
+Noisy sensor        & 7.00 / 42.3 & 3.58 / 36.6 & 3.36 / $71.7 \pm 13.1$ & $4.26 \pm 0.38$ & $\mathbf{90.4 \pm 10.4}$ & $99.8 \pm 1.2$ \\
+Missing readings    & 7.00 / 42.3 & 1.93 / 27.1 & 3.46 / $68.2 \pm 10.3$ & $4.33 \pm 0.31$ & $\mathbf{96.1 \pm 4.9}$ & $99.8 \pm 1.2$ \\
+Stuck + budget cut  & 4.00 / 74.2 & 2.52 / 35.1 & 3.64 / $69.0 \pm 11.0$ & $3.87 \pm 0.29$ & $\mathbf{86.1 \pm 11.2}$ & $89.8 \pm 10.3$ \\
+\bottomrule
+\end{tabular}}
+\caption{Whole-agent evaluation over 100 seeds per scenario: weekly water used (L) and
+planted zone-days in 40--60\% moisture (\%, mean $\pm$ SD). Under the impossible 1.0~L budget,
+both zones are left fallow so planted-zone accuracy is N/A and the agent correctly uses 0.00~L
+(all-zone metric is 15.1\% for agent, simple check and oracle alike).}
+\label{tab:agent}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{agent_in_range.pdf}
+\caption{Planted zone-days in 40--60\% moisture across key scenarios (100 seeds each). Connecting
+all modules dramatically widens the advantage of the Bayesian network over the simple check.}
+\label{fig:agent}
+\end{figure*}
+
+\subsection{Whole Agent}
+
+With all the modules hooked up (Table~\ref{tab:agent}, Figure~\ref{fig:agent}), the agent
+used \textbf{$4.38 \pm 0.31$~L} in a normal week. The timer used \textbf{7.00~L}. That is
+\textbf{37.4\% less water}, which easily beats the 20\% goal. Planted zones stayed in range
+on \textbf{$97.8 \pm 3.5\%$} of zone-days. The timer managed $42.3 \pm 17.3\%$ and the
+threshold check got $38.0 \pm 7.1\%$. Wiring the Bayesian belief together with the crop plan
+also showed what fault handling is really worth. When sensors were stuck, missing or noisy,
+Agent + BN beat the simple check by \textbf{+21.9}, \textbf{+27.9} and \textbf{+18.6
+percentage points}. Under the impossible 1.0~L budget, the CSP left both zones fallow and the
+integrated agent did the right thing by watering \textbf{0.00~L}.
+
+\subsection{Crop Planner}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Metric (20 cases) & CSP & Plain & Greedy \\
+\midrule
+Hard violations    & 0       & 0       & 0 \\
+Nodes explored     & 1{,}574 & 5{,}016 & 252 \\
+Mean time (ms)     & 0.433   & 0.371   & 0.027 \\
+Max time (ms)      & 1.473   & 1.133   & 0.040 \\
+Fallow zones       & 17      & 17      & 17 \\
+Soft penalty total & 8       & 8       & 10 \\
+\bottomrule
+\end{tabular}
+\caption{CSP planner against plain backtracking and greedy selection across 20 cases.}
+\label{tab:csp}
+\end{table}
+
+All 20 CSP tests had zero hard violations. Every repaired plan also respected a 30\% seasonal
+budget cut (Table~\ref{tab:csp}). AC-3 + MRV + LCV + forward checking looked at \textbf{68.6\%
+fewer nodes} than plain backtracking and still returned the same optimal plans. Eleven cases
+left at least one zone fallow (17 fallow zones in total), and each one was explained clearly.
+Every case finished in under 1.5~ms.
+
+\subsection{Sensor Checker}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Flagged (\%)} & \multicolumn{2}{c}{Error (points)} \\
+Reading & BN & Simple & BN & Simple \\
+\midrule
+Stuck        & 96.0  & 100.0 & 1.59 & 4.74 \\
+Out of range & 100.0 & 100.0 & 1.81 & 5.76 \\
+Missing      & 100.0 & 100.0 & 1.74 & 5.64 \\
+Noisy        & 71.8  & 0.4   & 2.80 & 9.07 \\
+Clean        & 0.5   & 0.7   & 0.81 & 0.81 \\
+\bottomrule
+\end{tabular}
+\caption{Fault detection over 500 cases per fault type and 1{,}500 clean readings.}
+\label{tab:faults}
+\end{table}
+
+Table~\ref{tab:faults} shows the Bayesian network kept estimation error about three times
+lower than the simple check for stuck, out-of-range and missing faults. It also raised only
+\textbf{0.5\% false alarms}. It was the only method that could catch noisy sensors (71.8\%
+recall, 2.80 vs.\ 9.07 error). On 15 hand-written symptom cases, the true cause ranked first
+in 10 and in the top two in 14 (\textbf{93.3\%}). We also ran 800 weekly runs with the
+simulator's own symptom generator, which is independent and tied to moisture. There the true
+cause ranked first in \textbf{58.9\%} and in the top two in \textbf{85.8\%}. That still
+beats the 80\% objective and no circular sampling was involved.
+
+\subsection{Watering Scheduler}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Decisions & Count (\%) & A* nodes & UCS nodes \\
+\midrule
+Goal reachable & 4{,}664 (83.3\%) & 774{,}154     & 1{,}294{,}958 \\
+Relaxed goal   & 936 (16.7\%)     & 1{,}423{,}222 & 1{,}665{,}759 \\
+All            & 5{,}600 (100\%)  & 2{,}197{,}376 & 2{,}960{,}717 \\
+\bottomrule
+\end{tabular}}
+\caption{Nodes expanded by A* and UCS on all 5{,}600 daily decisions (8 scenarios $\times$
+100 seeds $\times$ 7 days). Both achieved identical optimal cost on all 5{,}600 decisions.}
+\label{tab:astar}
+\end{table}
+
+A* needed its relaxed goal in \textbf{16.7\%} of decisions (Table~\ref{tab:astar}). A* matched UCS cost on all 5{,}600 decisions while expanding
+\textbf{25.8\% fewer nodes overall}. That was \textbf{40.2\% fewer} when the strict goal was
+reachable and 14.6\% fewer when it was relaxed. Mean planning time was 16.2~ms for A* and
+20.7~ms for UCS. Across all 5{,}600 decisions there were \textbf{0 doses on wet soil (above 60\%)} and
+\textbf{0 days over the tank or budget limits}.
+
+\subsection{Failures and Limitations}
+
+\paragraph{Mid-week budget cuts.} The mid-week budget cut ($86.6 \pm 11.1\%$) and the stuck +
+budget cut ($86.1 \pm 11.2\%$) came in a little under the 90\% target. The oracle itself only
+reached $89.8 \pm 10.3\%$, so the real limit here is the smaller water supply, not sensor
+errors.
+
+\paragraph{Impossible budget accounting.} In the 1.0~L scenario, leaving both zones fallow
+gives 15.1\% if fallow zones are wrongly counted against the 40--60\% moisture target. So we
+report planted-zone accuracy (N/A when nothing is planted) next to 0.00~L of water used.
+
+\paragraph{Sensor and symptom limits.} The network misses 28.2\% of noisy readings when the
+random spike lands close to the expected moisture. Top-1 symptom accuracy is 58.9\%. The
+Bayesian network shares the simulator's soil equation and hand-set probabilities, so error on
+a real farm would be higher.
+
+% ===================================================================== 6
+\section{Conclusion and Future Work}
+
+By passing the crop plan, live budget, Bayesian belief and next-week budget between every
+module, AI Farm Station reached \textbf{37.4\% water savings}. It kept \textbf{97.8\%} of
+planted zone-days in range, kept \textbf{90--96\%} of planted zone-days in range under sensor faults and had
+\textbf{0 hard-rule violations}. It used \textbf{25.8\% fewer A* nodes} (\textbf{40.2\%} on
+strict goals), made \textbf{0 wet-soil or over-limit requests} and reached \textbf{85.8\%
+top-2 symptom accuracy} on non-circular simulated symptoms. Only the severe mid-week budget
+cuts (86.1--86.6\%, oracle 89.8\%) dropped below the 90\% range goal. That reflects real water
+scarcity. Next steps are to learn the Bayesian CPTs from physical sensor logs, add a second
+moisture probe to catch subtle noise and test on the physical pump-and-valve hardware.
+
+\section*{Individual Contributions}
+\begin{itemize}
+\item \textbf{Galiah Badokhon (S24109427):} farm simulation, agent loop, timer and threshold baselines, architecture figure, website; Introduction and Architecture sections.
+\item \textbf{Bayan Abduldaym (S24109196):} crop data and CSP crop planner with 20 test cases, plain backtracking and greedy baselines; Related Work and CSP sections.
+\item \textbf{Remas Rawas (S24109161):} logic safety rules, A* watering scheduler and UCS baseline; Logic and A* sections.
+\item \textbf{Ghala Bin Salim (S24109159):} Bayesian network, simple-check baseline, full experiments and charts, slides and poster, GitHub integration; Bayesian network and results sections.
+\end{itemize}
+
+\section*{AI-Use Statement}
+We used Claude (Anthropic) to assist with parts of the code and writing, and to upload our files to GitHub. All team members reviewed the work and can explain their own sections.
+
+\bibliography{references}
+\end{document}

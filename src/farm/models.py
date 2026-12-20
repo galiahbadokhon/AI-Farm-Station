@@ -1,7 +1,7 @@
 """Shared data formats used by every module.
 
 Everyone builds against these classes, so the modules fit together.
-Owner: Ghalia. Change them only after agreeing with the team.
+Owner: Galiah. Change them only after agreeing with the team.
 """
 from __future__ import annotations
 

@@ -1,88 +1,103 @@
-# AI Farm Station — CS3081 Final Project
+# AI Farm Station
 
-**Course:** CS3081 Artificial Intelligence, Fall 2026
-**Team:** Galiah, Bayan, Remas, Ghala
-**Instructor:** Dr. Naila Marir
-**Main chapter:** Chapter 6 (Constraint Satisfaction Problems)
-**Supporting chapters:** Chapter 2, Chapters 3–4, Chapters 8–9, Chapters 13–14
-**Textbook:** Artificial Intelligence: A Modern Approach (4th Edition), Russell and Norvig
+**CS3081 Artificial Intelligence, Effat College of Engineering, Fall 2026**  
+**Instructor:** Dr. Naila Marir  
+**Group:** 6, Section: 1  
+**Main chapter:** Chapter 6 (Constraint Satisfaction Problems)  
+**Supporting chapters:** Chapter 2, Chapters 3–4, Chapters 8–9, Chapters 13–14  
+**Textbook:** S. Russell and P. Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed., Pearson, 2020.
 
-## Project description
-AI Farm Station is a small smart farm with two planting zones, soil moisture sensors, a water tank, a filter, a pump and two valves. The farmer enters the season, the crops they want, last season's crops and the weekly water budget. The agent plans crops, checks sensor readings for faults, decides which zones may be watered and plans the week's watering with the least water. All results come from simulation.
+## Links
 
-## Adversarial challenges
-1. Conflicting rules: the water budget, crop choices, seasons and crop rotation cannot always be satisfied together.
-2. Noisy observations: a soil sensor can give a stuck, out-of-range, missing or noisy reading.
-3. Incomplete knowledge: a plant symptom can have more than one cause.
+- **GitHub:** https://github.com/galiahbadokhon/AI-Farm-Station
+- **Video (5 minutes maximum):** https://youtu.be/u8Y7cSXyupo
+- **Website:** https://galiahbadokhon.github.io/AI-Farm-Station/
 
-## AI techniques
-| Module | Chapter | File | Owner |
-| --- | --- | --- | --- |
-| CSP crop planner | 6 | `src/agent/csp_planner.py` | Bayan |
-| Bayesian network sensor checker | 13–14 | `src/agent/bayes_net.py` | Ghala |
-| Logic safety rules | 8–9 | `src/agent/logic_rules.py` | Remas |
-| A* watering scheduler | 3–4 | `src/agent/astar_scheduler.py` | Remas |
-| Agent and simulation | 2 | `src/agent/agent.py`, `src/farm/` | Galiah |
+## About the project
+
+Small farms must plan crops and water them within a limited weekly budget while crop rules conflict and soil sensors fail. AI Farm Station integrates four classical AI techniques behind one shared weekly water budget:
+
+1. **CSP crop planner** (`src/agent/csp_planner.py`, Ch. 6) — AC-3, backtracking with MRV/LCV/forward checking, and min-conflicts repair for seasonal budget drops.
+2. **Dynamic Bayesian network** (`src/agent/bayes_net.py`, Ch. 13–14) — exact variable elimination over 50 two-point moisture bins to detect stuck, out-of-range, missing and noisy readings, plus a symptom-ranking network.
+3. **Propositional Horn logic rules** (`src/agent/logic_rules.py`, Ch. 8–9) — forward chaining to permit doses within tank/budget/fallow/safety limits, and backward chaining to explain every decision.
+4. **A* watering scheduler** (`src/agent/astar_scheduler.py`, Ch. 3–4) — 7-day rolling optimal plan with an admissible heuristic and relaxed-goal fallback.
+
+### What is new in this design
+- One weekly water budget shared end-to-end across CSP planning, logic rules, and A* scheduling.
+- A 50-bin dynamic Bayesian network that catches stuck sensors repeating identical readings inside a single moisture band.
+- Leaving zones fallow as an explicit, explained answer when water cannot sustain crops (`0.0 L` watered under a 1 L budget).
+- Backward-chaining explanations tied directly to the live budget, crop plan, and sensor fault state.
 
 ## Folder structure
+
 ```
 AI-Farm-Station/
 ├── README.md
 ├── requirements.txt
-├── run_demo.py           run one week and compare with the baselines
-├── data/crops.json       crop water needs, seasons, families
-├── src/farm/             models (shared formats), simulation, baselines
-├── src/agent/            the AI modules and the agent that connects them
-├── tests/                automatic tests
-├── experiments/          experiment scripts; results and charts in experiments/outputs/
-├── slides/               presentation slides
-└── docs/                 website (index.html), reports, report sections (report/), figures
+├── run_demo.py                 # Single-week demo + saved 100-seed averages
+├── data/crops.json             # FAO-56 crop coefficients, seasons, families
+├── src/farm/                   # models, simulation, timer/threshold baselines
+├── src/agent/                  # CSP, Bayesian net, logic rules, A*, FarmAgent
+├── tests/                      # 55 unit & integration tests
+├── experiments/                # run_experiments, run_astar_experiments, run_csp_experiments, make_charts
+│   └── outputs/                # All CSVs and PNG/PDF charts
+├── slides/                     # 2_Slides.pptx, 3_Poster.pptx 
+└── docs/                       # index.html, figures/, report/ (LaTeX source), Reports 1–3 PDFs
 ```
 
-## Installation
+## How to install
+
 Requires Python 3.10 or newer.
+
 ```bash
 git clone https://github.com/galiahbadokhon/AI-Farm-Station.git
 cd AI-Farm-Station
 pip install -r requirements.txt
 ```
 
-## Usage
-Run the demo:
+## How to run the demo
+
 ```bash
 python run_demo.py
 ```
-Run the tests:
+
+You should see: the crop plan chosen by the CSP, then one simulated week (seed 0) for three scenarios (normal, stuck sensor, budget cut) with the water used and the share of days in the 40–60% moisture range for the timer, the threshold rule and our agent, followed by the 100-seed averages used in the report, slides and poster.
+
+Other commands:
+
 ```bash
-python -m pytest tests
+python -m pytest tests                       # 55 unit & integration tests (< 1 s)
+python -m experiments.run_csp_experiments    # CSP vs plain vs greedy (< 1 s)
+python -m experiments.run_astar_experiments  # A* vs UCS, 5,600 decisions (~4 min)
+python -m experiments.run_experiments        # full suite, 100 seeds (~15 min)
+python -m experiments.make_charts            # regenerate PNG/PDF charts
 ```
-Run all experiments (about 4 minutes) and redraw the charts:
-```bash
-python -m experiments.run_experiments
-python -m experiments.make_charts
-python -m experiments.run_csp_experiments
-```
-Results are saved in `experiments/outputs/` and `experiments/csp_results.csv`.
 
-## Results (simulation, 100 seeds per scenario)
-- Normal week: the agent used 5.2 L vs 7.0 L for a 0.5 L daily timer (26% less) and kept both zones at 40–60% moisture on 99% of zone-days (timer: 42%).
-- Stuck, noisy or missing sensor: 98–100% of zone-days in range.
-- CSP planner: zero hard-rule violations in 20 cases, each under 2 ms.
-- Symptom ranking: the true cause was in the top two in 92% of weekly runs.
+## Key Results (simulation, 100 seeds per scenario)
 
-## Website
-Project website: https://galiahbadokhon.github.io/AI-Farm-Station/
+- **Normal week:** Agent used **4.38 ± 0.31 L** vs **7.00 L** for the daily timer (**37.4% less water**) and kept planted zones in 40–60% moisture on **97.8 ± 3.5%** of zone-days (timer: 42.3 ± 17.3%).
+- **Sensor faults (planted zone-days in range):**
+  - Stuck sensor: **94.4 ± 5.4%** vs **72.6 ± 10.5%** (simple check)
+  - Missing readings: **96.1 ± 4.9%** vs **68.2 ± 10.3%** (simple check)
+  - Noisy sensor: **90.4 ± 10.4%** vs **71.7 ± 13.1%** (simple check)
+- **Impossible budget (1.0 L):** CSP leaves both zones fallow and the agent uses **0.00 L** (correct behavior).
+- **Mid-week budget cuts:** **86.6 ± 11.1%** (cut only) and **86.1 ± 11.2%** (stuck + cut) — slightly below the 90% target; even the oracle reaches **89.8 ± 10.3%**, showing the water limit itself is binding.
+- **CSP planner (20 cases):** 0 hard-rule violations, **1,574** vs **5,016** nodes (69% fewer than plain backtracking), mean **0.43 ms** (max 1.47 ms).
+- **A* vs UCS (5,600 decisions):** Equal cost on 5,600/5,600 decisions; **25.8% fewer nodes overall** (**40.2%** on strict decisions). Relaxed goal used in **16.7%** of decisions. **0** wet-soil doses and **0** over-limit requests.
+- **Fault detection (500/fault, 1,500 clean):** 96.0% stuck, 100% out-of-range, 100% missing, 71.8% noisy, **0.5% false alarms**.
+- **Symptom ranking:** 14/15 (**93.3%**) top-2 on hand-written cases; **85.8%** top-2 (**58.9%** top-1) across 800 weekly runs with independent, moisture-correlated symptoms.
 
-## Dependencies
-- Python 3.10+ (standard library only for the agent and simulation)
-- pytest (for the tests)
-- matplotlib (for the charts)
+## Libraries
 
-## Team roles
-1. Galiah: simulation, agent, baselines, website (Chapter 2)
-2. Bayan: CSP crop planner, poster (Chapter 6)
-3. Remas: logic rules, A* scheduler, slides and demo (Chapters 3–4, 8–9)
-4. Ghala: Bayesian network, experiments, GitHub submission (Chapters 13–14)
+- Python standard library only for the agent and simulation
+- `pytest` (tests)
+- `matplotlib` (charts)
 
-## References
-S. Russell and P. Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed. Pearson, 2020.
+## Team
+
+| Name | Student ID | Role |
+|---|---|---|
+| Galiah Badokhon | S24109427 | Farm simulation, agent loop, timer and threshold baselines, architecture figure, website |
+| Bayan Abduldaym | S24109196 | Crop data, CSP crop planner, 20 test cases, plain backtracking and greedy baselines |
+| Remas Rawas | S24109161 | Logic safety rules, A* watering scheduler, uniform-cost search baseline, slides and demo |
+| Ghala Bin Salim | S24109159 | Bayesian network, simple-check baseline, full experiments and charts, slides and poster, GitHub integration |
